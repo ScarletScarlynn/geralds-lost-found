@@ -11,7 +11,10 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<script>
+<script type="module">
+import { mountReport } from './src/report.js';
+import { setupJarIntegration } from './src/integration.js';
+import { mountJarDisplay } from './src/jarDisplay.js';
 (function() {
   'use strict';
   var canvas = document.getElementById('game');
@@ -79,6 +82,7 @@
   var startPY = 0;
   var grabOffsetX = 0;
   var grabOffsetY = 0;
+  var keyboardMoved = [false, false, false, false, false];
 
   function hitItem(px, py, item) {
     return Math.abs(px - item.x) <= item.w / 2 && Math.abs(py - item.y) <= item.h / 2;
@@ -97,6 +101,7 @@
     selectedItem = -1;
     dragCandidate = false;
     dragMoved = false;
+    keyboardMoved[itemIndex] = false;
   }
 
   window.addEventListener('keydown', function(e) {
@@ -132,6 +137,7 @@
       if (e.key === 'ArrowDown') item2.y += step;
       item2.x = Math.max(item2.w / 2, Math.min(window.innerWidth - item2.w / 2, item2.x));
       item2.y = Math.max(item2.h / 2, Math.min(window.innerHeight - item2.h / 2, item2.y));
+      keyboardMoved[selectedItem] = true;
       e.preventDefault();
     } else {
       var impulse = 26;
@@ -213,6 +219,7 @@
   canvas.addEventListener('pointerup', function(e) {
     if (dragCandidate && selectedItem >= 0) {
       var item = items[selectedItem];
+      var itemIndex = selectedItem;
       if (dragMoved) {
         var rect = canvas.getBoundingClientRect();
         var x = e.clientX - rect.left;
@@ -228,13 +235,12 @@
         if (!filed) {
           item.x = item.baseX * window.innerWidth;
           item.y = item.baseY * window.innerHeight;
+          selectedItem = -1;
+          keyboardMoved[itemIndex] = false;
         }
       }
       dragCandidate = false;
       dragMoved = false;
-      if (item.filedTo < 0 && !dragMoved) {
-        // Keep item selected for tap-to-file
-      }
     }
   });
 
@@ -431,8 +437,13 @@
       item.w = s * 1.3;
       item.h = s * 1.4;
       if (item.filedTo >= 0) {
+        var filedTray = trays[item.filedTo];
+        item.x = filedTray.x;
+        item.y = filedTray.y;
         continue;
       } else if (j === selectedItem && dragCandidate && dragMoved) {
+        continue;
+      } else if (keyboardMoved[j]) {
         continue;
       } else {
         item.x = item.baseX * w;
@@ -478,6 +489,9 @@
   var last = 0;
   requestAnimationFrame(frame);
 })();
+mountReport();
+setupJarIntegration();
+mountJarDisplay();
 </script>
 </body>
 </html>
