@@ -11,7 +11,10 @@
 </head>
 <body>
 <canvas id="game"></canvas>
-<script>
+<script type="module">
+import { mountReport } from './src/report.js';
+import { setupJarIntegration } from './src/integration.js';
+import { mountJarDisplay } from './src/jarDisplay.js';
 (function() {
   'use strict';
   var canvas = document.getElementById('game');
@@ -201,6 +204,9 @@
   var last = 0;
   requestAnimationFrame(frame);
 })();
+mountReport();
+setupJarIntegration();
+mountJarDisplay();
 </script>
 </body>
 </html>
