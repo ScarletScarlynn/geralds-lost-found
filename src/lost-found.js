@@ -84,55 +84,8 @@ export function matchToTray(state, trayType) {
   };
 }
 
-export function fileItemToTray(state, itemType, trayType) {
-  if (state.roundOver) {
-    throw new Error('Round is already over');
-  }
-
-  const correct = itemType === trayType;
-  let scoreDelta;
-  let jarDelta = 0;
-
-  if (correct) {
-    scoreDelta = SCORE.CORRECT;
-    state.remainingItems = state.remainingItems.filter((entry) => entry !== itemType);
-    state.matched.push(itemType);
-    state.score += scoreDelta;
-
-    state.log.push({
-      type: 'match',
-      item: itemType,
-      tray: trayType,
-      scoreDelta,
-      jarDelta
-    });
-
-    if (state.remainingItems.length === 0) {
-      state.roundOver = true;
-    }
-  } else {
-    scoreDelta = SCORE.MIS_FILE;
-    jarDelta = JAR.MIS_FILE;
-    state.misFiled.push(itemType);
-    state.score += scoreDelta;
-    state.jar += jarDelta;
-
-    state.log.push({
-      type: 'mis-file',
-      item: itemType,
-      tray: trayType,
-      scoreDelta,
-      jarDelta
-    });
-  }
-
-  return {
-    correct,
-    item: itemType,
-    tray: trayType,
-    scoreDelta,
-    jarDelta
-  };
+export function fileItemToTray(state, item, trayType) {
+  return matchToTray(state, trayType);
 }
 
 export function getSummary(state) {

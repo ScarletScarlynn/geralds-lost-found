@@ -127,6 +127,14 @@ function fileItemToTrayAction(itemIndex, trayIndex) {
   const item = items[itemIndex];
   const tray = trays[trayIndex];
 
+  if (item.id !== gameState.currentItem) {
+    gameMessage = 'File the current item first.';
+    selectedItem = -1;
+    dragCandidate = false;
+    dragMoved = false;
+    return;
+  }
+
   const result = fileItemToTray(gameState, item.id, tray.id);
   playGameSound(soundPlayer, result, gameState);
 
@@ -188,7 +196,7 @@ window.addEventListener('keydown', function(e) {
 
   if (e.key >= '1' && e.key <= '5') {
     const idx = Number(e.key) - 1;
-    if (items[idx] && items[idx].filedTo < 0) {
+    if (items[idx] && items[idx].filedTo < 0 && items[idx].id === gameState.currentItem) {
       selectedItem = idx;
       dragCandidate = false;
       dragMoved = false;
@@ -254,7 +262,7 @@ canvas.addEventListener('pointerdown', function(e) {
 
   for (let j = 0; j < items.length; j++) {
     const item = items[j];
-    if (item.filedTo < 0 && hitItem(x, y, item)) {
+    if (item.id === gameState.currentItem && item.filedTo < 0 && hitItem(x, y, item)) {
       selectedItem = j;
       dragCandidate = true;
       dragMoved = false;
@@ -444,7 +452,15 @@ function drawItem(ctx, item, s, t, isSelected) {
   }
 }
 
-function drawTray(ctx, tray, s) {
+function drawTray(ctx, tray, s, isCorrect, t) {
+  if (isCorrect) {
+    const tip = Math.sin(t * 0.004) * 0.04;
+    ctx.save();
+    ctx.translate(tray.x, tray.y);
+    ctx.rotate(tip);
+    ctx.translate(-tray.x, -tray.y);
+  }
+
   ctx.fillStyle = '#6b513a';
   ctx.fillRect(tray.x - tray.w / 2, tray.y - tray.h / 2, tray.w, tray.h);
   ctx.fillStyle = '#8a6a4b';
@@ -455,6 +471,26 @@ function drawTray(ctx, tray, s) {
   ctx.fillStyle = '#f7e3d3';
   ctx.textAlign = 'center';
   ctx.fillText(tray.label, tray.x, tray.y - tray.h * 0.55);
+
+  if (isCorrect) {
+    const glowPulse = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(t * 0.006));
+    ctx.save();
+    ctx.translate(tray.x, tray.y);
+    ctx.strokeStyle = 'rgba(240, 190, 85, ' + glowPulse + ')';
+    ctx.lineWidth = Math.max(1.5, s * 0.08);
+    ctx.setLineDash([s * 0.12, s * 0.1]);
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.15, s * 1.15, s * 0.85, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(255, 214, 120, ' + Math.min(1, glowPulse + 0.25) + ')';
+    ctx.lineWidth = Math.max(1, s * 0.04);
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.15, s * 1.02, s * 0.7, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore(); // for initial save
+  }
 }
 
 function drawGerald(ctx, x, y, s, t) {
@@ -504,6 +540,24 @@ function drawScore(ctx, score) {
   ctx.fillText('Score: ' + score, 12, 30);
 }
 
+function drawNextHint(ctx, x, y, s, t, text) {
+  const pulse = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.006));
+  ctx.save();
+  ctx.globalAlpha = pulse;
+  ctx.fillStyle = '#e8d7c4';
+  ctx.font = Math.max(16, s * 0.4) + 'px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, x, y);
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.3, y + s * 0.1);
+  ctx.lineTo(x + s * 0.3, y + s * 0.1);
+  ctx.lineTo(x, y + s * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = '#f6d27a';
+  ctx.fill();
+  ctx.restore();
+}
+
 function frame(now) {
   if (!last) last = now;
   const dt = Math.min(32, now - last);
@@ -513,8 +567,8 @@ function frame(now) {
 
   const w = window.innerWidth;
   const h = window.innerHeight;
-  const s = Math.min(w, h) * 0.11;
-  const size = s < 28 ? 28 : s;
+  let s = Math.min(w, h) * 0.11;
+  const size = s < 28 ? 28 : (s > 90 ? 90 : s);
 
   for (let i = 0; i < trays.length; i++) {
     trays[i].x = trays[i].baseX * w;
@@ -558,8 +612,12 @@ function frame(now) {
   ctx.textAlign = 'center';
   ctx.fillText('LOST & FOUND', w * 0.5, Math.min(h * 0.1, 60));
 
+  const hintText = gameState.roundOver ? 'ROUND COMPLETE' : 'NEXT: ' + gameState.currentItem.toUpperCase();
+  drawNextHint(ctx, w * 0.5, Math.min(h * 0.16, 70), size, t, hintText);
+
   for (let k = 0; k < trays.length; k++) {
-    drawTray(ctx, trays[k], size);
+    const isCorrect = trays[k].id === gameState.currentItem && !gameState.roundOver;
+    drawTray(ctx, trays[k], size, isCorrect, t);
   }
 
   for (let m = 0; m < items.length; m++) {
