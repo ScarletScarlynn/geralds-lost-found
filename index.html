@@ -7,203 +7,428 @@
 <style>
   html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #1d1722; touch-action: none; }
   #game { display: block; width: 100vw; height: 100vh; background: radial-gradient(circle at 50% 30%, #3c2b3a 0%, #1d1722 75%); }
+  #mute-button {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 8px 12px;
+    background: #443244;
+    color: #e8d7c4;
+    border: 1px solid #6b513a;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 10;
+  }
 </style>
 </head>
 <body>
 <canvas id="game"></canvas>
+<button id="mute-button" aria-label="Toggle sound">🔊</button>
 <script type="module">
+import { createRound, matchToTray, getSummary } from './src/lost-found.js';
+import { createSoundPlayer } from './src/sounds.js';
+import { playGameSound } from './src/game-sounds.js';
 import { mountReport } from './src/report.js';
 import { setupJarIntegration } from './src/integration.js';
 import { mountJarDisplay } from './src/jarDisplay.js';
-(function() {
-  'use strict';
-  var canvas = document.getElementById('game');
-  var ctx = canvas.getContext('2d');
 
-  function resize() {
-    var dpr = window.devicePixelRatio || 1;
-    var w = window.innerWidth;
-    var h = window.innerHeight;
-    canvas.width = Math.round(w * dpr);
-    canvas.height = Math.round(h * dpr);
-    canvas.style.width = w + 'px';
-    canvas.style.height = h + 'px';
-    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+'use strict';
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const muteButton = document.getElementById('mute-button');
+
+const soundPlayer = createSoundPlayer();
+let state = createRound();
+let last = 0;
+let t = 0;
+let swayX = 0;
+let swayY = 0;
+let vx = 0;
+let vy = 0;
+let gameMessage = '';
+let roundSummary = null;
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function physics() {
+  const spring = 0.02;
+  const damp = 0.85;
+  vx += -spring * swayX;
+  vy += -spring * swayY;
+  vx *= damp;
+  vy *= damp;
+  swayX += vx;
+  swayY += vy;
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const maxX = w * 0.28;
+  const maxY = h * 0.18;
+  if (swayX > maxX) swayX = maxX;
+  if (swayX < -maxX) swayX = -maxX;
+  if (swayY > maxY) swayY = maxY;
+  if (swayY < -maxY) swayY = -maxY;
+}
+
+function drawMitten(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.01) * s * 0.05;
+  y += bob;
+  ctx.fillStyle = '#d95d39';
+  ctx.beginPath();
+  ctx.ellipse(x, y, s * 0.55, s * 0.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d95d39';
+  ctx.beginPath();
+  ctx.ellipse(x - s * 0.5, y - s * 0.45, s * 0.3, s * 0.35, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f7e3d3';
+  ctx.beginPath();
+  ctx.ellipse(x, y + s * 0.08, s * 0.28, s * 0.38, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawUmbrella(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.01) * s * 0.05;
+  y += bob;
+  ctx.fillStyle = '#d95d39';
+  ctx.beginPath();
+  ctx.arc(x, y - s * 0.25, s * 0.55, Math.PI, 0);
+  ctx.lineTo(x + s * 0.2, y - s * 0.25);
+  ctx.lineTo(x, y - s * 0.25);
+  ctx.fill();
+  ctx.strokeStyle = '#6b513a';
+  ctx.lineWidth = s * 0.06;
+  ctx.beginPath();
+  ctx.moveTo(x, y - s * 0.25);
+  ctx.lineTo(x, y + s * 0.2);
+  ctx.stroke();
+}
+
+function drawSandwich(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.01) * s * 0.05;
+  y += bob;
+  ctx.fillStyle = '#f7e3d3';
+  ctx.fillRect(x - s * 0.4, y - s * 0.2, s * 0.8, s * 0.15);
+  ctx.fillStyle = '#d95d39';
+  ctx.fillRect(x - s * 0.4, y - s * 0.05, s * 0.8, s * 0.15);
+  ctx.fillStyle = '#a8cfd6';
+  ctx.fillRect(x - s * 0.4, y + s * 0.1, s * 0.8, s * 0.15);
+  ctx.fillStyle = '#6b513a';
+  ctx.fillRect(x - s * 0.4, y - s * 0.2, s * 0.8, s * 0.4);
+}
+
+function drawSock(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.01) * s * 0.05;
+  y += bob;
+  ctx.fillStyle = '#d95d39';
+  ctx.beginPath();
+  ctx.ellipse(x, y, s * 0.3, s * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f7e3d3';
+  ctx.fillRect(x - s * 0.1, y - s * 0.3, s * 0.4, s * 0.1);
+  ctx.fillStyle = '#6b513a';
+  ctx.fillRect(x - s * 0.15, y - s * 0.35, s * 0.5, s * 0.06);
+}
+
+function drawLamp(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.01) * s * 0.05;
+  y += bob;
+  ctx.fillStyle = '#f7e3d3';
+  ctx.beginPath();
+  ctx.arc(x, y - s * 0.1, s * 0.25, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#6b513a';
+  ctx.fillRect(x - s * 0.05, y - s * 0.1, s * 0.1, s * 0.3);
+  ctx.fillStyle = '#d95d39';
+  ctx.fillRect(x - s * 0.3, y + s * 0.15, s * 0.6, s * 0.08);
+}
+
+function drawItem(ctx, type, x, y, s, t) {
+  switch (type) {
+    case 'mitten': drawMitten(ctx, x, y, s, t); break;
+    case 'umbrella': drawUmbrella(ctx, x, y, s, t); break;
+    case 'sandwich': drawSandwich(ctx, x, y, s, t); break;
+    case 'sock': drawSock(ctx, x, y, s, t); break;
+    case 'lamp': drawLamp(ctx, x, y, s, t); break;
   }
-  window.addEventListener('resize', resize);
-  resize();
+}
 
-  var t = 0;
-  var swayX = 0;
-  var swayY = 0;
-  var vx = 0;
-  var vy = 0;
+function drawTray(ctx, x, y, s, label) {
+  ctx.fillStyle = '#6b513a';
+  ctx.fillRect(x - s, y - s * 0.4, s * 2.2, s * 0.7);
+  ctx.fillStyle = '#8a6a4b';
+  ctx.fillRect(x - s * 0.9, y - s * 0.55, s * 2.0, s * 0.28);
+  ctx.fillStyle = '#c8b28f';
+  ctx.fillRect(x - s * 0.95, y - s * 0.12, s * 2.1, s * 0.1);
+  ctx.font = (s * 0.35) + 'px sans-serif';
+  ctx.fillStyle = '#f7e3d3';
+  ctx.textAlign = 'center';
+  ctx.fillText(label.toUpperCase(), x, y - s * 0.75);
+}
 
-  function physics() {
-    var spring = 0.02;
-    var damp = 0.85;
-    vx += -spring * swayX;
-    vy += -spring * swayY;
-    vx *= damp;
-    vy *= damp;
-    swayX += vx;
-    swayY += vy;
+function drawGerald(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.008) * s * 0.08;
+  y += bob;
+  ctx.fillStyle = '#4a7280';
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.7, y);
+  ctx.lineTo(x - s * 1.25, y - s * 0.4);
+  ctx.lineTo(x - s * 1.15, y + s * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#4a7280';
+  ctx.beginPath();
+  ctx.moveTo(x + s * 0.05, y - s * 0.45);
+  ctx.lineTo(x + s * 0.3, y - s * 1.05);
+  ctx.lineTo(x + s * 0.55, y - s * 0.35);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#5b8c9c';
+  ctx.beginPath();
+  ctx.ellipse(x, y, s * 0.75, s * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#a8cfd6';
+  ctx.beginPath();
+  ctx.ellipse(x - s * 0.1, y + s * 0.12, s * 0.45, s * 0.25, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(x + s * 0.32, y - s * 0.12, s * 0.17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1b2f3a';
+  ctx.beginPath();
+  ctx.arc(x + s * 0.4, y - s * 0.12, s * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#1b2f3a';
+  ctx.lineWidth = Math.max(1, s * 0.06);
+  ctx.beginPath();
+  ctx.arc(x + s * 0.24, y + s * 0.06, s * 0.25, 0.2, Math.PI - 0.2);
+  ctx.stroke();
+}
 
-    var w = window.innerWidth;
-    var h = window.innerHeight;
-    var maxX = w * 0.28;
-    var maxY = h * 0.18;
-    if (swayX > maxX) swayX = maxX;
-    if (swayX < -maxX) swayX = -maxX;
-    if (swayY > maxY) swayY = maxY;
-    if (swayY < -maxY) swayY = -maxY;
+function drawScore(ctx, x, y, score, jar) {
+  ctx.font = '20px sans-serif';
+  ctx.fillStyle = '#e8d7c4';
+  ctx.textAlign = 'left';
+  ctx.fillText('Score: ' + score, x, y);
+  ctx.fillText('Jar: ' + jar, x + 120, y);
+}
+
+function drawSummary(ctx, summary) {
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  ctx.fillStyle = 'rgba(29,23,34,0.9)';
+  ctx.fillRect(0, 0, w, h);
+  ctx.fillStyle = '#e8d7c4';
+  ctx.textAlign = 'center';
+  ctx.font = 'bold 32px sans-serif';
+  ctx.fillText('Round Complete!', w * 0.5, h * 0.35);
+  ctx.font = '24px sans-serif';
+  ctx.fillText('Matched: ' + summary.totalMatched, w * 0.5, h * 0.45);
+  ctx.fillText('Mis-filed: ' + summary.totalMisFiled, w * 0.5, h * 0.52);
+  ctx.fillText('Score: ' + summary.score, w * 0.5, h * 0.59);
+  ctx.fillText('Jar credits: ' + summary.jar, w * 0.5, h * 0.66);
+  ctx.fillText('Tap or press R to restart', w * 0.5, h * 0.78);
+}
+
+function attemptMatch(trayType) {
+  if (state.roundOver) return;
+
+  const result = matchToTray(state, trayType);
+  playGameSound(soundPlayer, result, state);
+
+  if (state.roundOver) {
+    roundSummary = getSummary(state);
+    gameMessage = 'Round over!';
+  } else if (result.correct) {
+    gameMessage = 'Correct! ' + state.currentItem + ' filed.';
+  } else {
+    gameMessage = 'Mis-file! Try again.';
+  }
+}
+
+function restartGame() {
+  state = createRound();
+  roundSummary = null;
+  gameMessage = '';
+}
+
+function handleCanvasClick(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+
+  if (state.roundOver) {
+    restartGame();
+    return;
   }
 
-  window.addEventListener('keydown', function(e) {
-    var impulse = 26;
-    if (e.key === 'ArrowLeft') {
-      vx -= impulse;
-      e.preventDefault();
-    } else if (e.key === 'ArrowRight') {
-      vx += impulse;
-      e.preventDefault();
-    } else if (e.key === 'ArrowUp') {
-      vy -= impulse;
-      e.preventDefault();
-    } else if (e.key === 'ArrowDown') {
-      vy += impulse;
-      e.preventDefault();
+  const traySpacing = w / 5;
+  const trayY = h * 0.8;
+  const traySize = Math.min(w, h) * 0.1;
+
+  for (let i = 0; i < 5; i++) {
+    const trayCenterX = traySpacing * (i + 0.5);
+    const trayLeft = trayCenterX - traySize * 1.1;
+    const trayRight = trayCenterX + traySize * 1.1;
+    const trayTop = trayY - traySize * 0.7;
+    const trayBottom = trayY + traySize * 0.7;
+    if (x >= trayLeft && x <= trayRight && y >= trayTop && y <= trayBottom) {
+      const trayType = ['mitten', 'umbrella', 'sandwich', 'sock', 'lamp'][i];
+      attemptMatch(trayType);
+      return;
     }
-  });
-
-  canvas.addEventListener('pointerdown', function(e) {
-    var rect = canvas.getBoundingClientRect();
-    var x = e.clientX - rect.left;
-    var y = e.clientY - rect.top;
-    var w = window.innerWidth;
-    var h = window.innerHeight;
-    var centerX = w * 0.5 + swayX;
-    var centerY = h * 0.6 + swayY;
-    var dx = x - centerX;
-    var dy = y - centerY;
-    var len = Math.sqrt(dx * dx + dy * dy) || 1;
-    vx += (dx / len) * -22;
-    vy += (dy / len) * -14;
-  });
-
-  function drawMitten(ctx, x, y, s, t) {
-    var bob = Math.sin(t * 0.01) * s * 0.05;
-    y += bob;
-    ctx.fillStyle = '#d95d39';
-    ctx.beginPath();
-    ctx.ellipse(x, y, s * 0.55, s * 0.7, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#d95d39';
-    ctx.beginPath();
-    ctx.ellipse(x - s * 0.5, y - s * 0.45, s * 0.3, s * 0.35, -0.4, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#f7e3d3';
-    ctx.beginPath();
-    ctx.ellipse(x, y + s * 0.08, s * 0.28, s * 0.38, 0, 0, Math.PI * 2);
-    ctx.fill();
   }
 
-  function drawTray(ctx, x, y, s) {
-    ctx.fillStyle = '#6b513a';
-    ctx.fillRect(x - s, y - s * 0.4, s * 2.2, s * 0.7);
-    ctx.fillStyle = '#8a6a4b';
-    ctx.fillRect(x - s * 0.9, y - s * 0.55, s * 2.0, s * 0.28);
-    ctx.fillStyle = '#c8b28f';
-    ctx.fillRect(x - s * 0.95, y - s * 0.12, s * 2.1, s * 0.1);
-    ctx.font = (s * 0.35) + 'px sans-serif';
-    ctx.fillStyle = '#f7e3d3';
-    ctx.textAlign = 'center';
-    ctx.fillText('TRAY', x, y - s * 0.75);
+  // Tap outside trays nudges Gerald (existing behavior)
+  const centerX = w * 0.5 + swayX;
+  const centerY = h * 0.62 + swayY;
+  const dx = x - centerX;
+  const dy = y - centerY;
+  const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  vx += (dx / len) * -22;
+  vy += (dy / len) * -14;
+}
+
+function handleKeyDown(e) {
+  if (e.key === 'm' || e.key === 'M') {
+    const muted = soundPlayer.toggleMuted();
+    muteButton.textContent = muted ? '🔇' : '🔊';
+    e.preventDefault();
+    return;
+  }
+  if (state.roundOver && (e.key === 'r' || e.key === 'R')) {
+    restartGame();
+    e.preventDefault();
+    return;
+  }
+  if (state.roundOver) return;
+
+  const keyToTray = {
+    '1': 'mitten',
+    '2': 'umbrella',
+    '3': 'sandwich',
+    '4': 'sock',
+    '5': 'lamp'
+  };
+  const trayType = keyToTray[e.key];
+  if (trayType) {
+    attemptMatch(trayType);
+    e.preventDefault();
+    return;
   }
 
-  function drawGerald(ctx, x, y, s, t) {
-    var bob = Math.sin(t * 0.008) * s * 0.08;
-    y += bob;
-    ctx.fillStyle = '#4a7280';
-    ctx.beginPath();
-    ctx.moveTo(x - s * 0.7, y);
-    ctx.lineTo(x - s * 1.25, y - s * 0.4);
-    ctx.lineTo(x - s * 1.15, y + s * 0.4);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#4a7280';
-    ctx.beginPath();
-    ctx.moveTo(x + s * 0.05, y - s * 0.45);
-    ctx.lineTo(x + s * 0.3, y - s * 1.05);
-    ctx.lineTo(x + s * 0.55, y - s * 0.35);
-    ctx.closePath();
-    ctx.fill();
-    ctx.fillStyle = '#5b8c9c';
-    ctx.beginPath();
-    ctx.ellipse(x, y, s * 0.75, s * 0.5, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#a8cfd6';
-    ctx.beginPath();
-    ctx.ellipse(x - s * 0.1, y + s * 0.12, s * 0.45, s * 0.25, 0, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#ffffff';
-    ctx.beginPath();
-    ctx.arc(x + s * 0.32, y - s * 0.12, s * 0.17, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = '#1b2f3a';
-    ctx.beginPath();
-    ctx.arc(x + s * 0.4, y - s * 0.12, s * 0.09, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.strokeStyle = '#1b2f3a';
-    ctx.lineWidth = Math.max(1, s * 0.06);
-    ctx.beginPath();
-    ctx.arc(x + s * 0.24, y + s * 0.06, s * 0.25, 0.2, Math.PI - 0.2);
-    ctx.stroke();
+  // Arrow keys still nudge Gerald
+  const impulse = 26;
+  if (e.key === 'ArrowLeft') {
+    vx -= impulse;
+    e.preventDefault();
+  } else if (e.key === 'ArrowRight') {
+    vx += impulse;
+    e.preventDefault();
+  } else if (e.key === 'ArrowUp') {
+    vy -= impulse;
+    e.preventDefault();
+  } else if (e.key === 'ArrowDown') {
+    vy += impulse;
+    e.preventDefault();
+  }
+}
+
+canvas.addEventListener('pointerdown', handleCanvasClick);
+window.addEventListener('keydown', handleKeyDown);
+
+muteButton.addEventListener('click', () => {
+  const muted = soundPlayer.toggleMuted();
+  muteButton.textContent = muted ? '🔇' : '🔊';
+});
+
+function frame(now) {
+  if (!last) last = now;
+  const dt = Math.min(32, now - last);
+  last = now;
+  t += dt;
+  physics();
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const s = Math.min(w, h) * 0.12;
+  if (s < 30) s = 30;
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#1d1722';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#443244';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.82);
+  ctx.lineTo(w, h * 0.82);
+  ctx.stroke();
+
+  ctx.font = (Math.min(w * 0.05, 34)) + 'px sans-serif';
+  ctx.fillStyle = '#e8d7c4';
+  ctx.textAlign = 'center';
+  ctx.fillText('LOST & FOUND', w * 0.5, Math.min(h * 0.1, 60));
+
+  // Draw trays
+  const trayLabels = ['MITTEN', 'UMBRELLA', 'SANDWICH', 'SOCK', 'LAMP'];
+  const traySpacing = w / 5;
+  const trayY = h * 0.8;
+  const traySize = Math.min(w, h) * 0.1;
+  for (let i = 0; i < 5; i++) {
+    const trayCenterX = traySpacing * (i + 0.5);
+    drawTray(ctx, trayCenterX, trayY, traySize, trayLabels[i]);
   }
 
-  function frame(now) {
-    if (!last) last = now;
-    var dt = Math.min(32, now - last);
-    last = now;
-    t += dt;
-    physics();
-
-    var w = window.innerWidth;
-    var h = window.innerHeight;
-    var s = Math.min(w, h) * 0.12;
-    if (s < 30) s = 30;
-
-    ctx.clearRect(0, 0, w, h);
-    ctx.fillStyle = '#1d1722';
-    ctx.fillRect(0, 0, w, h);
-
-    ctx.strokeStyle = '#443244';
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(0, h * 0.82);
-    ctx.lineTo(w, h * 0.82);
-    ctx.stroke();
-
-    ctx.font = (Math.min(w * 0.05, 34)) + 'px sans-serif';
-    ctx.fillStyle = '#e8d7c4';
-    ctx.textAlign = 'center';
-    ctx.fillText('LOST & FOUND', w * 0.5, Math.min(h * 0.1, 60));
-
-    drawMitten(ctx, w * 0.27, h * 0.48, s * 1.1, t);
-    drawTray(ctx, w * 0.73, h * 0.58, s * 1.3);
-    drawGerald(ctx, w * 0.5 + swayX, h * 0.62 + swayY, s, t);
-
+  // Draw current item above trays
+  if (!state.roundOver) {
+    const itemX = w * 0.5;
+    const itemY = h * 0.55;
+    drawItem(ctx, state.currentItem, itemX, itemY, s * 1.1, t);
     ctx.font = (Math.min(w * 0.035, 18)) + 'px sans-serif';
     ctx.fillStyle = '#9b8190';
     ctx.textAlign = 'center';
-    ctx.fillText('ARROW KEYS / TAP TO NUDGE', w * 0.5, h * 0.9);
-
-    requestAnimationFrame(frame);
+    ctx.fillText('Current item: ' + state.currentItem.toUpperCase(), w * 0.5, h * 0.48);
+    ctx.fillText('Tap a tray or use 1-5', w * 0.5, h * 0.92);
   }
 
-  var last = 0;
+  // Draw Gerald
+  drawGerald(ctx, w * 0.5 + swayX, h * 0.62 + swayY, s, t);
+
+  // Score and jar
+  drawScore(ctx, 12, 30, state.score, state.jar);
+
+  if (gameMessage) {
+    ctx.font = '18px sans-serif';
+    ctx.fillStyle = '#e8d7c4';
+    ctx.textAlign = 'center';
+    ctx.fillText(gameMessage, w * 0.5, h * 0.35);
+  }
+
+  if (state.roundOver && roundSummary) {
+    drawSummary(ctx, roundSummary);
+  }
+
   requestAnimationFrame(frame);
-})();
+}
+
+requestAnimationFrame(frame);
 mountReport();
 setupJarIntegration();
 mountJarDisplay();
