@@ -1,0 +1,660 @@
+<!doctype html><meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline' data:; style-src 'unsafe-inline'; img-src data:; media-src data:; font-src data:; base-uri 'none'; form-action 'none'">
+<html lang='en'>
+<head><script type="importmap">{"imports":{"project:src/game-sounds.js":"data:text/javascript;base64,ZXhwb3J0IGZ1bmN0aW9uIHBsYXlHYW1lU291bmQoc291bmRQbGF5ZXIsIHJlc3VsdCwgc3RhdGUpIHsKICBpZiAoIXNvdW5kUGxheWVyKSB7CiAgICByZXR1cm47CiAgfQoKICBpZiAoIXJlc3VsdC5jb3JyZWN0KSB7CiAgICBzb3VuZFBsYXllci5wbGF5TWlzRmlsZSgpOwogICAgcmV0dXJuOwogIH0KCiAgaWYgKHN0YXRlLnJvdW5kT3ZlcikgewogICAgc291bmRQbGF5ZXIucGxheUxhc3RJdGVtKCk7CiAgICByZXR1cm47CiAgfQoKICBzb3VuZFBsYXllci5wbGF5TWF0Y2goKTsKfQo=","project:src/integration.js":"data:text/javascript;base64,aW1wb3J0IHsgbG9nTWF0Y2gsIGxvZ01pc0ZpbGUsIHN0YXJ0Um91bmQgfSBmcm9tICdwcm9qZWN0OnNyYy9qYXIuanMnOwoKZXhwb3J0IGNvbnN0IEVWRU5UUyA9IHsKICBNQVRDSDogJ2dlcmFsZDptYXRjaCcsCiAgTUlTX0ZJTEU6ICdnZXJhbGQ6bWlzLWZpbGUnLAogIFJFU1RBUlQ6ICdnZXJhbGQ6cmVzdGFydCcsCiAgUk9VTkRfT1ZFUjogJ2dlcmFsZDpyb3VuZC1vdmVyJwp9OwoKZXhwb3J0IGZ1bmN0aW9uIHNldHVwSmFySW50ZWdyYXRpb24odGFyZ2V0ID0gd2luZG93KSB7CiAgaWYgKCF0YXJnZXQpIHJldHVybiAoKSA9PiB7fTsKCiAgY29uc3Qgb25NYXRjaCA9IChldmVudCkgPT4gewogICAgY29uc3QgZGV0YWlsID0gZXZlbnQuZGV0YWlsIHx8IHt9OwogICAgaWYgKGRldGFpbC5pdGVtICYmIGRldGFpbC50cmF5KSB7CiAgICAgIGxvZ01hdGNoKGRldGFpbC5pdGVtLCBkZXRhaWwudHJheSk7CiAgICB9CiAgfTsKCiAgY29uc3Qgb25NaXNGaWxlID0gKGV2ZW50KSA9PiB7CiAgICBjb25zdCBkZXRhaWwgPSBldmVudC5kZXRhaWwgfHwge307CiAgICBpZiAoZGV0YWlsLml0ZW0gJiYgZGV0YWlsLnRyYXkgJiYgZGV0YWlsLmV4cGVjdGVkKSB7CiAgICAgIGxvZ01pc0ZpbGUoZGV0YWlsLml0ZW0sIGRldGFpbC50cmF5LCBkZXRhaWwuZXhwZWN0ZWQpOwogICAgfQogIH07CgogIGNvbnN0IG9uUmVzdGFydCA9ICgpID0+IHsKICAgIHN0YXJ0Um91bmQoKTsKICB9OwoKICB0YXJnZXQuYWRkRXZlbnRMaXN0ZW5lcihFVkVOVFMuTUFUQ0gsIG9uTWF0Y2gpOwogIHRhcmdldC5hZGRFdmVudExpc3RlbmVyKEVWRU5UUy5NSVNfRklMRSwgb25NaXNGaWxlKTsKICB0YXJnZXQuYWRkRXZlbnRMaXN0ZW5lcihFVkVOVFMuUkVTVEFSVCwgb25SZXN0YXJ0KTsKCiAgcmV0dXJuICgpID0+IHsKICAgIHRhcmdldC5yZW1vdmVFdmVudExpc3RlbmVyKEVWRU5UUy5NQVRDSCwgb25NYXRjaCk7CiAgICB0YXJnZXQucmVtb3ZlRXZlbnRMaXN0ZW5lcihFVkVOVFMuTUlTX0ZJTEUsIG9uTWlzRmlsZSk7CiAgICB0YXJnZXQucmVtb3ZlRXZlbnRMaXN0ZW5lcihFVkVOVFMuUkVTVEFSVCwgb25SZXN0YXJ0KTsKICB9Owp9Cg==","project:src/jar.js":"data:text/javascript;base64,ZXhwb3J0IGNvbnN0IEpBUl9LRVkgPSAnZ2VyYWxkLWxvc3QtZm91bmQtamFyJzsKCmNvbnN0IG1lbW9yeVN0b3JlID0gewogIF9kYXRhOiB7fSwKICBnZXRJdGVtKGtleSkgeyByZXR1cm4gdGhpcy5fZGF0YVtrZXldIHx8IG51bGw7IH0sCiAgc2V0SXRlbShrZXksIHZhbHVlKSB7IHRoaXMuX2RhdGFba2V5XSA9IFN0cmluZyh2YWx1ZSk7IH0sCiAgcmVtb3ZlSXRlbShrZXkpIHsgZGVsZXRlIHRoaXMuX2RhdGFba2V5XTsgfQp9OwoKZnVuY3Rpb24gZ2V0U3RvcmUoKSB7CiAgdHJ5IHsKICAgIGlmICh0eXBlb2Ygd2luZG93ICE9PSAndW5kZWZpbmVkJyAmJiB3aW5kb3cubG9jYWxTdG9yYWdlKSB7CiAgICAgIHJldHVybiB3aW5kb3cubG9jYWxTdG9yYWdlOwogICAgfQogIH0gY2F0Y2ggKGUpIHt9CiAgcmV0dXJuIG1lbW9yeVN0b3JlOwp9CgpsZXQgY3VycmVudFJvdW5kSWQgPSBudWxsOwoKZnVuY3Rpb24gZW5zdXJlUm91bmRJZCgpIHsKICBpZiAoIWN1cnJlbnRSb3VuZElkKSB7CiAgICBjdXJyZW50Um91bmRJZCA9ICdyb3VuZC0nICsgRGF0ZS5ub3coKTsKICB9CiAgcmV0dXJuIGN1cnJlbnRSb3VuZElkOwp9CgpleHBvcnQgZnVuY3Rpb24gZ2V0SmFyKCkgewogIGNvbnN0IHJhdyA9IGdldFN0b3JlKCkuZ2V0SXRlbShKQVJfS0VZKTsKICBpZiAoIXJhdykgcmV0dXJuIFtdOwogIHRyeSB7CiAgICByZXR1cm4gSlNPTi5wYXJzZShyYXcpOwogIH0gY2F0Y2ggKGUpIHsKICAgIHJldHVybiBbXTsKICB9Cn0KCmZ1bmN0aW9uIHNhdmVKYXIoamFyKSB7CiAgZ2V0U3RvcmUoKS5zZXRJdGVtKEpBUl9LRVksIEpTT04uc3RyaW5naWZ5KGphcikpOwp9CgpleHBvcnQgZnVuY3Rpb24gY2xlYXJKYXIoKSB7CiAgZ2V0U3RvcmUoKS5yZW1vdmVJdGVtKEpBUl9LRVkpOwogIGN1cnJlbnRSb3VuZElkID0gbnVsbDsKfQoKZXhwb3J0IGZ1bmN0aW9uIHN0YXJ0Um91bmQoKSB7CiAgY3VycmVudFJvdW5kSWQgPSAncm91bmQtJyArIERhdGUubm93KCk7CiAgbG9nUmVzdGFydCgpOwp9CgpleHBvcnQgZnVuY3Rpb24gbG9nTWF0Y2goaXRlbSwgdHJheSkgewogIGNvbnN0IGphciA9IGdldEphcigpOwogIGphci5wdXNoKHsKICAgIHR5cGU6ICdtYXRjaCcsCiAgICBpdGVtLAogICAgdHJheSwKICAgIHJvdW5kSWQ6IGVuc3VyZVJvdW5kSWQoKSwKICAgIHRzOiBuZXcgRGF0ZSgpLnRvSVNPU3RyaW5nKCkKICB9KTsKICBzYXZlSmFyKGphcik7CiAgcmV0dXJuIGphcjsKfQoKZXhwb3J0IGZ1bmN0aW9uIGxvZ01pc0ZpbGUoaXRlbSwgdHJheSwgZXhwZWN0ZWQpIHsKICBjb25zdCBqYXIgPSBnZXRKYXIoKTsKICBqYXIucHVzaCh7CiAgICB0eXBlOiAnbWlzLWZpbGUnLAogICAgaXRlbSwKICAgIHRyYXksCiAgICBleHBlY3RlZCwKICAgIHJvdW5kSWQ6IGVuc3VyZVJvdW5kSWQoKSwKICAgIHRzOiBuZXcgRGF0ZSgpLnRvSVNPU3RyaW5nKCkKICB9KTsKICBzYXZlSmFyKGphcik7CiAgcmV0dXJuIGphcjsKfQoKZXhwb3J0IGZ1bmN0aW9uIGxvZ1Jlc3RhcnQoKSB7CiAgY29uc3QgamFyID0gZ2V0SmFyKCk7CiAgamFyLnB1c2goewogICAgdHlwZTogJ3Jlc3RhcnQnLAogICAgcm91bmRJZDogZW5zdXJlUm91bmRJZCgpLAogICAgdHM6IG5ldyBEYXRlKCkudG9JU09TdHJpbmcoKQogIH0pOwogIHNhdmVKYXIoamFyKTsKICByZXR1cm4gamFyOwp9CgpleHBvcnQgZnVuY3Rpb24gZ2V0U3VtbWFyeSgpIHsKICBjb25zdCBpZCA9IGN1cnJlbnRSb3VuZElkIHx8IGVuc3VyZVJvdW5kSWQoKTsKICBjb25zdCBlbnRyaWVzID0gZ2V0SmFyKCkuZmlsdGVyKGUgPT4gZS5yb3VuZElkID09PSBpZCAmJiBlLnR5cGUgIT09ICdyZXN0YXJ0Jyk7CiAgY29uc3QgbWF0Y2hlcyA9IGVudHJpZXMuZmlsdGVyKGUgPT4gZS50eXBlID09PSAnbWF0Y2gnKS5sZW5ndGg7CiAgY29uc3QgbWlzRmlsZXMgPSBlbnRyaWVzLmZpbHRlcihlID0+IGUudHlwZSA9PT0gJ21pcy1maWxlJykubGVuZ3RoOwogIGNvbnN0IHRvdGFsQWN0aW9ucyA9IG1hdGNoZXMgKyBtaXNGaWxlczsKICBjb25zdCB0aWR5ID0gdG90YWxBY3Rpb25zID8gTWF0aC5yb3VuZCgobWF0Y2hlcyAvIHRvdGFsQWN0aW9ucykgKiAxMDApIDogMTAwOwogIHJldHVybiB7IG1hdGNoZXMsIG1pc0ZpbGVzLCB0b3RhbEFjdGlvbnMsIHRpZHksIHJvdW5kSWQ6IGlkIH07Cn0KCmV4cG9ydCBmdW5jdGlvbiBmb3JtYXRTdW1tYXJ5KHN1bW1hcnkgPSBnZXRTdW1tYXJ5KCkpIHsKICBpZiAoc3VtbWFyeS50b3RhbEFjdGlvbnMgPT09IDApIHsKICAgIHJldHVybiAnTm8gaXRlbXMgZmlsZWQgeWV0Lic7CiAgfQogIHJldHVybiBgJHtzdW1tYXJ5Lm1hdGNoZXN9IG1hdGNoZWQsICR7c3VtbWFyeS5taXNGaWxlc30gbWlzLWZpbGVkLiBUaWR5OiAke3N1bW1hcnkudGlkeX0lYDsKfQo=","project:src/jarDisplay.js":"data:text/javascript;base64,aW1wb3J0IHsgZ2V0SmFyIH0gZnJvbSAncHJvamVjdDpzcmMvamFyLmpzJzsKaW1wb3J0IHsgRVZFTlRTIH0gZnJvbSAncHJvamVjdDpzcmMvaW50ZWdyYXRpb24uanMnOwoKZXhwb3J0IGZ1bmN0aW9uIG1vdW50SmFyRGlzcGxheShyb290ID0gZG9jdW1lbnQuYm9keSkgewogIGNvbnN0IGNvbnRhaW5lciA9IGRvY3VtZW50LmNyZWF0ZUVsZW1lbnQoJ2RpdicpOwogIGNvbnRhaW5lci5zZXRBdHRyaWJ1dGUoJ2FyaWEtbGFiZWwnLCAnSm9pbnQgamFyJyk7CiAgY29udGFpbmVyLnN0eWxlLnBvc2l0aW9uID0gJ2ZpeGVkJzsKICBjb250YWluZXIuc3R5bGUucmlnaHQgPSAnMXJlbSc7CiAgY29udGFpbmVyLnN0eWxlLmJvdHRvbSA9ICcxcmVtJzsKICBjb250YWluZXIuc3R5bGUud2lkdGggPSAnODBweCc7CiAgY29udGFpbmVyLnN0eWxlLnBvaW50ZXJFdmVudHMgPSAnbm9uZSc7CiAgY29udGFpbmVyLnN0eWxlLnpJbmRleCA9ICc1JzsKICBjb250YWluZXIuc3R5bGUuZm9udEZhbWlseSA9ICdzYW5zLXNlcmlmJzsKICBjb250YWluZXIuc3R5bGUuY29sb3IgPSAnI2U4ZDdjNCc7CiAgY29udGFpbmVyLnN0eWxlLnRleHRBbGlnbiA9ICdjZW50ZXInOwoKICBjb250YWluZXIuaW5uZXJIVE1MID0gYAogICAgPHN0eWxlPgogICAgICAuZ2VyYWxkLWphciB7CiAgICAgICAgcG9zaXRpb246IHJlbGF0aXZlOwogICAgICAgIHdpZHRoOiA1NnB4OwogICAgICAgIGhlaWdodDogNzJweDsKICAgICAgICBtYXJnaW46IDAgYXV0bzsKICAgICAgICBib3JkZXI6IDNweCBzb2xpZCAjNWI4YzljOwogICAgICAgIGJvcmRlci10b3A6IG5vbmU7CiAgICAgICAgYm9yZGVyLXJhZGl1czogMCAwIDE0cHggMTRweDsKICAgICAgICBiYWNrZ3JvdW5kOiByZ2JhKDkxLDE0MCwxNTYsMC4xNSk7CiAgICAgICAgb3ZlcmZsb3c6IGhpZGRlbjsKICAgICAgfQogICAgICAuZ2VyYWxkLWphcjo6YmVmb3JlIHsKICAgICAgICBjb250ZW50OiAnJzsKICAgICAgICBwb3NpdGlvbjogYWJzb2x1dGU7CiAgICAgICAgdG9wOiAtMTBweDsKICAgICAgICBsZWZ0OiA1MCU7CiAgICAgICAgdHJhbnNmb3JtOiB0cmFuc2xhdGVYKC01MCUpOwogICAgICAgIHdpZHRoOiAyNHB4OwogICAgICAgIGhlaWdodDogMTJweDsKICAgICAgICBib3JkZXI6IDNweCBzb2xpZCAjNWI4YzljOwogICAgICAgIGJvcmRlci1ib3R0b206IG5vbmU7CiAgICAgICAgYm9yZGVyLXJhZGl1czogOHB4IDhweCAwIDA7CiAgICAgICAgYmFja2dyb3VuZDogdHJhbnNwYXJlbnQ7CiAgICAgIH0KICAgICAgLmdlcmFsZC1qYXItZmlsbCB7CiAgICAgICAgcG9zaXRpb246IGFic29sdXRlOwogICAgICAgIGxlZnQ6IDA7CiAgICAgICAgcmlnaHQ6IDA7CiAgICAgICAgYm90dG9tOiAwOwogICAgICAgIGJhY2tncm91bmQ6IGxpbmVhci1ncmFkaWVudCh0byB0b3AsICNiODczMzMsICNlNmE3NTYpOwogICAgICAgIHRyYW5zaXRpb246IGhlaWdodCAwLjNzIGVhc2U7CiAgICAgICAgaGVpZ2h0OiAwJTsKICAgICAgfQogICAgICAuZ2VyYWxkLWphci1sYWJlbCB7CiAgICAgICAgbWFyZ2luLXRvcDogMC40cmVtOwogICAgICAgIGZvbnQtc2l6ZTogMC43NXJlbTsKICAgICAgICB0ZXh0LXNoYWRvdzogMCAxcHggMnB4IHJnYmEoMCwwLDAsMC42KTsKICAgICAgfQogICAgPC9zdHlsZT4KICAgIDxkaXYgY2xhc3M9ImdlcmFsZC1qYXIiIGlkPSJnZXJhbGQtamFyLWZpbGwtY29udGFpbmVyIj4KICAgICAgPGRpdiBjbGFzcz0iZ2VyYWxkLWphci1maWxsIiBpZD0iZ2VyYWxkLWphci1maWxsIj48L2Rpdj4KICAgIDwvZGl2PgogICAgPGRpdiBjbGFzcz0iZ2VyYWxkLWphci1sYWJlbCIgaWQ9ImdlcmFsZC1qYXItbGFiZWwiPkphcjogMCBtaXMtZmlsZXM8L2Rpdj4KICBgOwoKICByb290LmFwcGVuZENoaWxkKGNvbnRhaW5lcik7CgogIGNvbnN0IGZpbGxFbCA9IGNvbnRhaW5lci5xdWVyeVNlbGVjdG9yKCcjZ2VyYWxkLWphci1maWxsJyk7CiAgY29uc3QgbGFiZWxFbCA9IGNvbnRhaW5lci5xdWVyeVNlbGVjdG9yKCcjZ2VyYWxkLWphci1sYWJlbCcpOwoKICBmdW5jdGlvbiB1cGRhdGUoKSB7CiAgICBjb25zdCBqYXIgPSBnZXRKYXIoKTsKICAgIGNvbnN0IG1pc0ZpbGVzID0gamFyLmZpbHRlcihlID0+IGUudHlwZSA9PT0gJ21pcy1maWxlJykubGVuZ3RoOwogICAgY29uc3QgY2FwID0gMTA7CiAgICBjb25zdCByYXRpbyA9IE1hdGgubWluKG1pc0ZpbGVzIC8gY2FwLCAxKTsKICAgIGZpbGxFbC5zdHlsZS5oZWlnaHQgPSAocmF0aW8gKiAxMDApICsgJyUnOwogICAgbGFiZWxFbC50ZXh0Q29udGVudCA9IGBKYXI6ICR7bWlzRmlsZXN9IG1pcy1maWxlJHttaXNGaWxlcyA9PT0gMSA/ICcnIDogJ3MnfWA7CiAgfQoKICB1cGRhdGUoKTsKCiAgd2luZG93LmFkZEV2ZW50TGlzdGVuZXIoRVZFTlRTLk1BVENILCB1cGRhdGUpOwogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKEVWRU5UUy5NSVNfRklMRSwgdXBkYXRlKTsKICB3aW5kb3cuYWRkRXZlbnRMaXN0ZW5lcihFVkVOVFMuUkVTVEFSVCwgdXBkYXRlKTsKCiAgcmV0dXJuIHsgdXBkYXRlLCBjb250YWluZXIgfTsKfQo=","project:src/lost-found.js":"data:text/javascript;base64,ZXhwb3J0IGNvbnN0IElURU1fVFlQRVMgPSBPYmplY3QuZnJlZXplKFsnbWl0dGVuJywgJ3VtYnJlbGxhJywgJ3NhbmR3aWNoJywgJ3NvY2snLCAnbGFtcCddKTsKCmV4cG9ydCBjb25zdCBUUkFZX1RZUEVTID0gSVRFTV9UWVBFUzsKCmV4cG9ydCBjb25zdCBTQ09SRSA9IE9iamVjdC5mcmVlemUoewogIENPUlJFQ1Q6IDEwLAogIE1JU19GSUxFOiAtNQp9KTsKCmV4cG9ydCBjb25zdCBKQVIgPSBPYmplY3QuZnJlZXplKHsKICBNSVNfRklMRTogMQp9KTsKCmV4cG9ydCBmdW5jdGlvbiBjcmVhdGVSb3VuZChpdGVtVHlwZXMgPSBJVEVNX1RZUEVTKSB7CiAgY29uc3QgcmVtYWluaW5nSXRlbXMgPSBbLi4uaXRlbVR5cGVzXTsKICByZXR1cm4gewogICAgcmVtYWluaW5nSXRlbXMsCiAgICBjdXJyZW50SXRlbTogcmVtYWluaW5nSXRlbXNbMF0sCiAgICBtYXRjaGVkOiBbXSwKICAgIG1pc0ZpbGVkOiBbXSwKICAgIHNjb3JlOiAwLAogICAgamFyOiAwLAogICAgbG9nOiBbXSwKICAgIHJvdW5kT3ZlcjogZmFsc2UKICB9Owp9CgpleHBvcnQgZnVuY3Rpb24gcmVzdGFydFJvdW5kKGl0ZW1UeXBlcyA9IElURU1fVFlQRVMpIHsKICByZXR1cm4gY3JlYXRlUm91bmQoaXRlbVR5cGVzKTsKfQoKZXhwb3J0IGZ1bmN0aW9uIG1hdGNoVG9UcmF5KHN0YXRlLCB0cmF5VHlwZSkgewogIGlmIChzdGF0ZS5yb3VuZE92ZXIpIHsKICAgIHRocm93IG5ldyBFcnJvcignUm91bmQgaXMgYWxyZWFkeSBvdmVyJyk7CiAgfQoKICBjb25zdCBpdGVtID0gc3RhdGUuY3VycmVudEl0ZW07CiAgY29uc3QgY29ycmVjdCA9IGl0ZW0gPT09IHRyYXlUeXBlOwogIGxldCBzY29yZURlbHRhOwogIGxldCBqYXJEZWx0YSA9IDA7CgogIGlmIChjb3JyZWN0KSB7CiAgICBzY29yZURlbHRhID0gU0NPUkUuQ09SUkVDVDsKICAgIHN0YXRlLnJlbWFpbmluZ0l0ZW1zID0gc3RhdGUucmVtYWluaW5nSXRlbXMuZmlsdGVyKChlbnRyeSkgPT4gZW50cnkgIT09IGl0ZW0pOwogICAgc3RhdGUubWF0Y2hlZC5wdXNoKGl0ZW0pOwogICAgc3RhdGUuc2NvcmUgKz0gc2NvcmVEZWx0YTsKCiAgICBzdGF0ZS5sb2cucHVzaCh7CiAgICAgIHR5cGU6ICdtYXRjaCcsCiAgICAgIGl0ZW0sCiAgICAgIHRyYXk6IHRyYXlUeXBlLAogICAgICBzY29yZURlbHRhLAogICAgICBqYXJEZWx0YQogICAgfSk7CgogICAgaWYgKHN0YXRlLnJlbWFpbmluZ0l0ZW1zLmxlbmd0aCA9PT0gMCkgewogICAgICBzdGF0ZS5yb3VuZE92ZXIgPSB0cnVlOwogICAgfSBlbHNlIHsKICAgICAgc3RhdGUuY3VycmVudEl0ZW0gPSBzdGF0ZS5yZW1haW5pbmdJdGVtc1swXTsKICAgIH0KICB9IGVsc2UgewogICAgc2NvcmVEZWx0YSA9IFNDT1JFLk1JU19GSUxFOwogICAgamFyRGVsdGEgPSBKQVIuTUlTX0ZJTEU7CiAgICBzdGF0ZS5taXNGaWxlZC5wdXNoKGl0ZW0pOwogICAgc3RhdGUuc2NvcmUgKz0gc2NvcmVEZWx0YTsKICAgIHN0YXRlLmphciArPSBqYXJEZWx0YTsKCiAgICBzdGF0ZS5sb2cucHVzaCh7CiAgICAgIHR5cGU6ICdtaXMtZmlsZScsCiAgICAgIGl0ZW0sCiAgICAgIHRyYXk6IHRyYXlUeXBlLAogICAgICBzY29yZURlbHRhLAogICAgICBqYXJEZWx0YQogICAgfSk7CiAgICAvLyBLZWVwIHRoZSBzYW1lIGl0ZW0gY3VycmVudCBhZnRlciBhIG1pcy1maWxlLgogIH0KCiAgcmV0dXJuIHsKICAgIGNvcnJlY3QsCiAgICBpdGVtLAogICAgdHJheTogdHJheVR5cGUsCiAgICBzY29yZURlbHRhLAogICAgamFyRGVsdGEKICB9Owp9CgpleHBvcnQgZnVuY3Rpb24gZmlsZUl0ZW1Ub1RyYXkoc3RhdGUsIGl0ZW0sIHRyYXlUeXBlKSB7CiAgcmV0dXJuIG1hdGNoVG9UcmF5KHN0YXRlLCB0cmF5VHlwZSk7Cn0KCmV4cG9ydCBmdW5jdGlvbiBnZXRTdW1tYXJ5KHN0YXRlKSB7CiAgcmV0dXJuIHsKICAgIHRvdGFsTWF0Y2hlZDogc3RhdGUubWF0Y2hlZC5sZW5ndGgsCiAgICB0b3RhbE1pc0ZpbGVkOiBzdGF0ZS5taXNGaWxlZC5sZW5ndGgsCiAgICBzY29yZTogc3RhdGUuc2NvcmUsCiAgICBqYXI6IHN0YXRlLmphciwKICAgIHJvdW5kT3Zlcjogc3RhdGUucm91bmRPdmVyLAogICAgcmVtYWluaW5nSXRlbXM6IFsuLi5zdGF0ZS5yZW1haW5pbmdJdGVtc10KICB9Owp9Cg==","project:src/report.js":"data:text/javascript;base64,aW1wb3J0IHsgZ2V0U3VtbWFyeSwgZm9ybWF0U3VtbWFyeSB9IGZyb20gJ3Byb2plY3Q6c3JjL2phci5qcyc7CgpleHBvcnQgZnVuY3Rpb24gbW91bnRSZXBvcnQocm9vdCA9IGRvY3VtZW50LmJvZHkpIHsKICBjb25zdCBvdmVybGF5ID0gZG9jdW1lbnQuY3JlYXRlRWxlbWVudCgnZGl2Jyk7CiAgb3ZlcmxheS5zZXRBdHRyaWJ1dGUoJ3JvbGUnLCAnZGlhbG9nJyk7CiAgb3ZlcmxheS5zZXRBdHRyaWJ1dGUoJ2FyaWEtbGFiZWwnLCAnUm91bmQgcmVwb3J0Jyk7CiAgb3ZlcmxheS5oaWRkZW4gPSB0cnVlOwogIG92ZXJsYXkuc3R5bGUucG9zaXRpb24gPSAnZml4ZWQnOwogIG92ZXJsYXkuc3R5bGUuaW5zZXQgPSAnMCc7CiAgb3ZlcmxheS5zdHlsZS5kaXNwbGF5ID0gJ25vbmUnOwogIG92ZXJsYXkuc3R5bGUuYWxpZ25JdGVtcyA9ICdjZW50ZXInOwogIG92ZXJsYXkuc3R5bGUuanVzdGlmeUNvbnRlbnQgPSAnY2VudGVyJzsKICBvdmVybGF5LnN0eWxlLmJhY2tncm91bmQgPSAncmdiYSgyOSwyMywzNCwwLjg1KSc7CiAgb3ZlcmxheS5zdHlsZS56SW5kZXggPSAnMTAnOwogIG92ZXJsYXkuc3R5bGUucG9pbnRlckV2ZW50cyA9ICdhdXRvJzsKCiAgb3ZlcmxheS5pbm5lckhUTUwgPSBgCiAgICA8ZGl2IHN0eWxlPSJiYWNrZ3JvdW5kOiMyYTFmMmE7IGNvbG9yOiNlOGQ3YzQ7IHBhZGRpbmc6MnJlbTsgYm9yZGVyLXJhZGl1czoxcmVtOyBib3gtc2hhZG93OjAgMTBweCAzMHB4IHJnYmEoMCwwLDAsMC41KTsgbWF4LXdpZHRoOm1pbig5MHZ3LDQyMHB4KTsgdGV4dC1hbGlnbjpjZW50ZXI7IGZvbnQtZmFtaWx5OnNhbnMtc2VyaWY7Ij4KICAgICAgPGgyIHN0eWxlPSJtYXJnaW4tdG9wOjA7Ij5FbmQgb2YgUm91bmQgUmVwb3J0PC9oMj4KICAgICAgPHAgaWQ9ImdlcmFsZC1yZXBvcnQtc3VtbWFyeSIgc3R5bGU9ImZvbnQtc2l6ZToxLjFyZW07IG1hcmdpbjowLjVyZW0gMDsiPjwvcD4KICAgICAgPGJ1dHRvbiBpZD0iZ2VyYWxkLXJlcG9ydC1jbG9zZSIgc3R5bGU9Im1hcmdpbi10b3A6MXJlbTsgcGFkZGluZzowLjVyZW0gMS4ycmVtOyBiYWNrZ3JvdW5kOiM1YjhjOWM7IGNvbG9yOiMxYjJmM2E7IGJvcmRlcjpub25lOyBib3JkZXItcmFkaXVzOjJyZW07IGN1cnNvcjpwb2ludGVyOyBmb250LXdlaWdodDpib2xkOyI+Q2xvc2U8L2J1dHRvbj4KICAgIDwvZGl2PgogIGA7CgogIHJvb3QuYXBwZW5kQ2hpbGQob3ZlcmxheSk7CgogIGNvbnN0IHN1bW1hcnlFbCA9IG92ZXJsYXkucXVlcnlTZWxlY3RvcignI2dlcmFsZC1yZXBvcnQtc3VtbWFyeScpOwogIGNvbnN0IGNsb3NlQnRuID0gb3ZlcmxheS5xdWVyeVNlbGVjdG9yKCcjZ2VyYWxkLXJlcG9ydC1jbG9zZScpOwoKICBmdW5jdGlvbiBzaG93KCkgewogICAgc3VtbWFyeUVsLnRleHRDb250ZW50ID0gZm9ybWF0U3VtbWFyeShnZXRTdW1tYXJ5KCkpOwogICAgb3ZlcmxheS5oaWRkZW4gPSBmYWxzZTsKICAgIG92ZXJsYXkuc3R5bGUuZGlzcGxheSA9ICdmbGV4JzsKICB9CgogIGZ1bmN0aW9uIGhpZGUoKSB7CiAgICBvdmVybGF5LmhpZGRlbiA9IHRydWU7CiAgICBvdmVybGF5LnN0eWxlLmRpc3BsYXkgPSAnbm9uZSc7CiAgfQoKICBjbG9zZUJ0bi5hZGRFdmVudExpc3RlbmVyKCdjbGljaycsIGhpZGUpOwogIG92ZXJsYXkuYWRkRXZlbnRMaXN0ZW5lcignY2xpY2snLCAoZSkgPT4gewogICAgaWYgKGUudGFyZ2V0ID09PSBvdmVybGF5KSBoaWRlKCk7CiAgfSk7CgogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdnZXJhbGQ6cm91bmQtb3ZlcicsIHNob3cpOwogIHdpbmRvdy5hZGRFdmVudExpc3RlbmVyKCdrZXlkb3duJywgKGUpID0+IHsKICAgIGlmIChlLmtleSA9PT0gJ0VzY2FwZScgJiYgIW92ZXJsYXkuaGlkZGVuKSBoaWRlKCk7CiAgfSk7CgogIHJldHVybiB7IHNob3csIGhpZGUsIG92ZXJsYXkgfTsKfQo=","project:src/sounds.js":"data:text/javascript;base64,ZXhwb3J0IGZ1bmN0aW9uIGNyZWF0ZVNvdW5kUGxheWVyKCkgewogICd1c2Ugc3RyaWN0JzsKCiAgbGV0IGF1ZGlvQ29udGV4dCA9IG51bGw7CiAgbGV0IG11dGVkID0gZmFsc2U7CgogIGZ1bmN0aW9uIGdldEF1ZGlvQ29udGV4dCgpIHsKICAgIGlmICghYXVkaW9Db250ZXh0KSB7CiAgICAgIGNvbnN0IEF1ZGlvQ3RvciA9IGdsb2JhbFRoaXMuQXVkaW9Db250ZXh0IHx8IGdsb2JhbFRoaXMud2Via2l0QXVkaW9Db250ZXh0OwogICAgICBpZiAoIUF1ZGlvQ3RvcikgewogICAgICAgIHJldHVybiBudWxsOwogICAgICB9CiAgICAgIGF1ZGlvQ29udGV4dCA9IG5ldyBBdWRpb0N0b3IoKTsKICAgIH0KICAgIGlmIChhdWRpb0NvbnRleHQuc3RhdGUgPT09ICdzdXNwZW5kZWQnKSB7CiAgICAgIGF1ZGlvQ29udGV4dC5yZXN1bWUoKTsKICAgIH0KICAgIHJldHVybiBhdWRpb0NvbnRleHQ7CiAgfQoKICBmdW5jdGlvbiBwbGF5VG9uZShmcmVxdWVuY3ksIHN0YXJ0VGltZSwgZHVyYXRpb24sIHR5cGUgPSAnc2luZScsIHZvbHVtZSA9IDAuMikgewogICAgY29uc3QgY3R4ID0gZ2V0QXVkaW9Db250ZXh0KCk7CiAgICBpZiAoIWN0eCB8fCBtdXRlZCkgewogICAgICByZXR1cm47CiAgICB9CgogICAgY29uc3Qgb3NjaWxsYXRvciA9IGN0eC5jcmVhdGVPc2NpbGxhdG9yKCk7CiAgICBjb25zdCBnYWluID0gY3R4LmNyZWF0ZUdhaW4oKTsKCiAgICBvc2NpbGxhdG9yLnR5cGUgPSB0eXBlOwogICAgb3NjaWxsYXRvci5mcmVxdWVuY3kuc2V0VmFsdWVBdFRpbWUoZnJlcXVlbmN5LCBjdHguY3VycmVudFRpbWUgKyBzdGFydFRpbWUpOwoKICAgIGdhaW4uZ2Fpbi5zZXRWYWx1ZUF0VGltZSgwLjAwMDEsIGN0eC5jdXJyZW50VGltZSArIHN0YXJ0VGltZSk7CiAgICBnYWluLmdhaW4uZXhwb25lbnRpYWxSYW1wVG9WYWx1ZUF0VGltZSh2b2x1bWUsIGN0eC5jdXJyZW50VGltZSArIHN0YXJ0VGltZSArIDAuMDEpOwogICAgZ2Fpbi5nYWluLmV4cG9uZW50aWFsUmFtcFRvVmFsdWVBdFRpbWUoMC4wMDAxLCBjdHguY3VycmVudFRpbWUgKyBzdGFydFRpbWUgKyBkdXJhdGlvbik7CgogICAgb3NjaWxsYXRvci5jb25uZWN0KGdhaW4pOwogICAgZ2Fpbi5jb25uZWN0KGN0eC5kZXN0aW5hdGlvbik7CgogICAgb3NjaWxsYXRvci5zdGFydChjdHguY3VycmVudFRpbWUgKyBzdGFydFRpbWUpOwogICAgb3NjaWxsYXRvci5zdG9wKGN0eC5jdXJyZW50VGltZSArIHN0YXJ0VGltZSArIGR1cmF0aW9uICsgMC4wMik7CiAgfQoKICBmdW5jdGlvbiBwbGF5TWF0Y2goKSB7CiAgICBwbGF5VG9uZSg2NjAsIDAsIDAuMTIsICdzcXVhcmUnLCAwLjEyKTsKICAgIHBsYXlUb25lKDg4MCwgMC4wNywgMC4xLCAnc3F1YXJlJywgMC4xKTsKICB9CgogIGZ1bmN0aW9uIHBsYXlNaXNGaWxlKCkgewogICAgcGxheVRvbmUoMTQwLCAwLCAwLjIsICdzaW5lJywgMC4xOCk7CiAgICBwbGF5VG9uZSg5MCwgMC4wOCwgMC4xOCwgJ3RyaWFuZ2xlJywgMC4xMik7CiAgfQoKICBmdW5jdGlvbiBwbGF5TGFzdEl0ZW0oKSB7CiAgICBjb25zdCBub3RlcyA9IFs1MjMuMjUsIDY1OS4yNSwgNzgzLjk5XTsKICAgIGNvbnN0IHN0ZXAgPSAwLjEzOwogICAgbm90ZXMuZm9yRWFjaCgoZnJlcXVlbmN5LCBpbmRleCkgPT4gewogICAgICBwbGF5VG9uZShmcmVxdWVuY3ksIGluZGV4ICogc3RlcCwgMC4yMiwgJ3NpbmUnLCAwLjE1KTsKICAgICAgcGxheVRvbmUoZnJlcXVlbmN5ICogMiwgaW5kZXggKiBzdGVwLCAwLjEyLCAndHJpYW5nbGUnLCAwLjA1KTsKICAgIH0pOwogIH0KCiAgZnVuY3Rpb24gc2V0TXV0ZWQodmFsdWUpIHsKICAgIG11dGVkID0gQm9vbGVhbih2YWx1ZSk7CiAgICByZXR1cm4gbXV0ZWQ7CiAgfQoKICBmdW5jdGlvbiB0b2dnbGVNdXRlZCgpIHsKICAgIG11dGVkID0gIW11dGVkOwogICAgcmV0dXJuIG11dGVkOwogIH0KCiAgZnVuY3Rpb24gaXNNdXRlZCgpIHsKICAgIHJldHVybiBtdXRlZDsKICB9CgogIHJldHVybiBPYmplY3QuZnJlZXplKHsKICAgIHBsYXlNYXRjaCwKICAgIHBsYXlNaXNGaWxlLAogICAgcGxheUxhc3RJdGVtLAogICAgc2V0TXV0ZWQsCiAgICB0b2dnbGVNdXRlZCwKICAgIGlzTXV0ZWQKICB9KTsKfQo="}}</script>
+<meta charset='utf-8'>
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Gerald's Lost & Found</title>
+<style>
+  html, body { margin: 0; padding: 0; height: 100%; overflow: hidden; background: #1d1722; touch-action: none; }
+  #game { display: block; width: 100vw; height: 100vh; background: radial-gradient(circle at 50% 30%, #3c2b3a 0%, #1d1722 75%); }
+  #mute-button {
+    position: absolute;
+    top: 12px;
+    right: 12px;
+    padding: 8px 12px;
+    background: #443244;
+    color: #e8d7c4;
+    border: 1px solid #6b513a;
+    border-radius: 8px;
+    font-size: 16px;
+    cursor: pointer;
+    z-index: 10;
+  }
+</style>
+</head>
+<body>
+<canvas id="game"></canvas>
+<button id="mute-button" aria-label="Toggle sound">🔊</button>
+<script type="module">
+import { createRound, fileItemToTray } from 'project:src/lost-found.js';
+import { createSoundPlayer } from 'project:src/sounds.js';
+import { playGameSound } from 'project:src/game-sounds.js';
+import { mountReport } from 'project:src/report.js';
+import { setupJarIntegration, EVENTS } from 'project:src/integration.js';
+import { mountJarDisplay } from 'project:src/jarDisplay.js';
+
+'use strict';
+
+const canvas = document.getElementById('game');
+const ctx = canvas.getContext('2d');
+const muteButton = document.getElementById('mute-button');
+
+const soundPlayer = createSoundPlayer();
+let gameState = createRound();
+
+let t = 0;
+let last = 0;
+let swayX = 0;
+let swayY = 0;
+let vx = 0;
+let vy = 0;
+let gameMessage = '';
+
+function resize() {
+  const dpr = window.devicePixelRatio || 1;
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  canvas.width = Math.round(w * dpr);
+  canvas.height = Math.round(h * dpr);
+  canvas.style.width = w + 'px';
+  canvas.style.height = h + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+window.addEventListener('resize', resize);
+resize();
+
+function physics() {
+  const spring = 0.02;
+  const damp = 0.85;
+  vx += -spring * swayX;
+  vy += -spring * swayY;
+  vx *= damp;
+  vy *= damp;
+  swayX += vx;
+  swayY += vy;
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const maxX = w * 0.28;
+  const maxY = h * 0.18;
+  if (swayX > maxX) swayX = maxX;
+  if (swayX < -maxX) swayX = -maxX;
+  if (swayY > maxY) swayY = maxY;
+  if (swayY < -maxY) swayY = -maxY;
+}
+
+const items = [
+  { id: 'mitten', label: 'MITTEN', baseX: 0.18, baseY: 0.24, x: 0, y: 0, w: 0, h: 0, filedTo: -1 },
+  { id: 'umbrella', label: 'UMBRELLA', baseX: 0.18, baseY: 0.40, x: 0, y: 0, w: 0, h: 0, filedTo: -1 },
+  { id: 'sandwich', label: 'SANDWICH', baseX: 0.18, baseY: 0.56, x: 0, y: 0, w: 0, h: 0, filedTo: -1 },
+  { id: 'sock', label: 'SOCK', baseX: 0.18, baseY: 0.72, x: 0, y: 0, w: 0, h: 0, filedTo: -1 },
+  { id: 'lamp', label: 'LAMP', baseX: 0.18, baseY: 0.88, x: 0, y: 0, w: 0, h: 0, filedTo: -1 }
+];
+
+const trays = [
+  { id: 'mitten', label: 'MITTEN', baseX: 0.78, baseY: 0.24, x: 0, y: 0, w: 0, h: 0 },
+  { id: 'umbrella', label: 'UMBRELLA', baseX: 0.78, baseY: 0.40, x: 0, y: 0, w: 0, h: 0 },
+  { id: 'sandwich', label: 'SANDWICH', baseX: 0.78, baseY: 0.56, x: 0, y: 0, w: 0, h: 0 },
+  { id: 'sock', label: 'SOCK', baseX: 0.78, baseY: 0.72, x: 0, y: 0, w: 0, h: 0 },
+  { id: 'lamp', label: 'LAMP', baseX: 0.78, baseY: 0.88, x: 0, y: 0, w: 0, h: 0 }
+];
+
+let selectedItem = -1;
+let dragCandidate = false;
+let dragMoved = false;
+let startPX = 0;
+let startPY = 0;
+let grabOffsetX = 0;
+let grabOffsetY = 0;
+const keyboardMoved = [false, false, false, false, false];
+
+function hitItem(px, py, item) {
+  return Math.abs(px - item.x) <= item.w / 2 && Math.abs(py - item.y) <= item.h / 2;
+}
+
+function hitTray(px, py, tray) {
+  return Math.abs(px - tray.x) <= tray.w / 2 && Math.abs(py - tray.y) <= tray.h / 2;
+}
+
+function resetItemPosition(itemIndex) {
+  const item = items[itemIndex];
+  item.x = item.baseX * window.innerWidth;
+  item.y = item.baseY * window.innerHeight;
+  keyboardMoved[itemIndex] = false;
+}
+
+function fileItemToTrayAction(itemIndex, trayIndex) {
+  const item = items[itemIndex];
+  const tray = trays[trayIndex];
+
+  if (item.id !== gameState.currentItem) {
+    gameMessage = 'File the current item first.';
+    selectedItem = -1;
+    dragCandidate = false;
+    dragMoved = false;
+    return;
+  }
+
+  const result = fileItemToTray(gameState, item.id, tray.id);
+  playGameSound(soundPlayer, result, gameState);
+
+  if (result.correct) {
+    window.dispatchEvent(new CustomEvent(EVENTS.MATCH, {
+      detail: { item: result.item, tray: result.tray }
+    }));
+    item.filedTo = trayIndex;
+    item.x = tray.x;
+    item.y = tray.y;
+    selectedItem = -1;
+    dragCandidate = false;
+    dragMoved = false;
+    keyboardMoved[itemIndex] = false;
+    gameMessage = 'Correct! ' + result.item + ' filed.';
+  } else {
+    window.dispatchEvent(new CustomEvent(EVENTS.MIS_FILE, {
+      detail: { item: result.item, tray: result.tray, expected: result.item }
+    }));
+    resetItemPosition(itemIndex);
+    selectedItem = -1;
+    dragCandidate = false;
+    dragMoved = false;
+    gameMessage = 'Mis-file! Try again.';
+  }
+
+  if (gameState.roundOver) {
+    window.dispatchEvent(new CustomEvent(EVENTS.ROUND_OVER));
+    gameMessage = 'Round over!';
+  }
+}
+
+function restartGame() {
+  gameState = createRound();
+  for (let i = 0; i < items.length; i++) {
+    items[i].filedTo = -1;
+    resetItemPosition(i);
+  }
+  selectedItem = -1;
+  dragCandidate = false;
+  dragMoved = false;
+  gameMessage = '';
+  window.dispatchEvent(new CustomEvent(EVENTS.RESTART));
+}
+
+window.addEventListener('keydown', function(e) {
+  if (e.key === 'm' || e.key === 'M') {
+    const muted = soundPlayer.toggleMuted();
+    muteButton.textContent = muted ? '🔇' : '🔊';
+    e.preventDefault();
+    return;
+  }
+  if (gameState.roundOver && (e.key === 'r' || e.key === 'R')) {
+    restartGame();
+    e.preventDefault();
+    return;
+  }
+  if (gameState.roundOver) return;
+
+  if (e.key >= '1' && e.key <= '5') {
+    const idx = Number(e.key) - 1;
+    if (items[idx] && items[idx].filedTo < 0 && items[idx].id === gameState.currentItem) {
+      selectedItem = idx;
+      dragCandidate = false;
+      dragMoved = false;
+    }
+    e.preventDefault();
+  } else if (selectedItem >= 0 && e.key === 'Enter') {
+    const item = items[selectedItem];
+    for (let i = 0; i < trays.length; i++) {
+      const tray = trays[i];
+      if (hitTray(item.x, item.y, tray) || hitTray(item.x + item.w / 2, item.y + item.h / 2, tray) || hitTray(item.x - item.w / 2, item.y - item.h / 2, tray)) {
+        fileItemToTrayAction(selectedItem, i);
+        break;
+      }
+    }
+    e.preventDefault();
+  } else if (selectedItem >= 0 && e.key === 'Escape') {
+    selectedItem = -1;
+    dragCandidate = false;
+    dragMoved = false;
+    e.preventDefault();
+  } else if (selectedItem >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+    const step = 20;
+    const item = items[selectedItem];
+    if (e.key === 'ArrowLeft') item.x -= step;
+    if (e.key === 'ArrowRight') item.x += step;
+    if (e.key === 'ArrowUp') item.y -= step;
+    if (e.key === 'ArrowDown') item.y += step;
+    item.x = Math.max(item.w / 2, Math.min(window.innerWidth - item.w / 2, item.x));
+    item.y = Math.max(item.h / 2, Math.min(window.innerHeight - item.h / 2, item.y));
+    keyboardMoved[selectedItem] = true;
+    e.preventDefault();
+  } else {
+    const impulse = 26;
+    if (e.key === 'ArrowLeft') {
+      vx -= impulse;
+      e.preventDefault();
+    } else if (e.key === 'ArrowRight') {
+      vx += impulse;
+      e.preventDefault();
+    } else if (e.key === 'ArrowUp') {
+      vy -= impulse;
+      e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
+      vy += impulse;
+      e.preventDefault();
+    }
+  }
+});
+
+canvas.addEventListener('pointerdown', function(e) {
+  const rect = canvas.getBoundingClientRect();
+  const x = e.clientX - rect.left;
+  const y = e.clientY - rect.top;
+
+  if (selectedItem >= 0) {
+    for (let i = 0; i < trays.length; i++) {
+      if (hitTray(x, y, trays[i])) {
+        fileItemToTrayAction(selectedItem, i);
+        return;
+      }
+    }
+  }
+
+  for (let j = 0; j < items.length; j++) {
+    const item = items[j];
+    if (item.id === gameState.currentItem && item.filedTo < 0 && hitItem(x, y, item)) {
+      selectedItem = j;
+      dragCandidate = true;
+      dragMoved = false;
+      startPX = x;
+      startPY = y;
+      grabOffsetX = x - item.x;
+      grabOffsetY = y - item.y;
+      return;
+    }
+  }
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  const centerX = w * 0.5 + swayX;
+  const centerY = h * 0.62 + swayY;
+  const dx = x - centerX;
+  const dy = y - centerY;
+  const len = Math.sqrt(dx * dx + dy * dy) || 1;
+  vx += (dx / len) * -22;
+  vy += (dy / len) * -14;
+});
+
+canvas.addEventListener('pointermove', function(e) {
+  if (dragCandidate && selectedItem >= 0) {
+    const rect = canvas.getBoundingClientRect();
+    const x = e.clientX - rect.left;
+    const y = e.clientY - rect.top;
+    const dx = x - startPX;
+    const dy = y - startPY;
+    if (!dragMoved && Math.sqrt(dx * dx + dy * dy) > 4) {
+      dragMoved = true;
+    }
+    if (dragMoved) {
+      const item = items[selectedItem];
+      item.x = x - grabOffsetX;
+      item.y = y - grabOffsetY;
+      item.x = Math.max(item.w / 2, Math.min(window.innerWidth - item.w / 2, item.x));
+      item.y = Math.max(item.h / 2, Math.min(window.innerHeight - item.h / 2, item.y));
+    }
+  }
+});
+
+canvas.addEventListener('pointerup', function(e) {
+  if (dragCandidate && selectedItem >= 0) {
+    const item = items[selectedItem];
+    const itemIndex = selectedItem;
+    if (dragMoved) {
+      const rect = canvas.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+      let filed = false;
+      for (let i = 0; i < trays.length; i++) {
+        if (hitTray(x, y, trays[i])) {
+          fileItemToTrayAction(selectedItem, i);
+          filed = true;
+          break;
+        }
+      }
+      if (!filed) {
+        resetItemPosition(itemIndex);
+        selectedItem = -1;
+      }
+    }
+    dragCandidate = false;
+    dragMoved = false;
+  }
+});
+
+muteButton.addEventListener('click', () => {
+  const muted = soundPlayer.toggleMuted();
+  muteButton.textContent = muted ? '🔇' : '🔊';
+});
+
+function drawMitten(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.01) * s * 0.05;
+  y += bob;
+  ctx.fillStyle = '#d95d39';
+  ctx.beginPath();
+  ctx.ellipse(x, y, s * 0.55, s * 0.7, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#d95d39';
+  ctx.beginPath();
+  ctx.ellipse(x - s * 0.5, y - s * 0.45, s * 0.3, s * 0.35, -0.4, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#f7e3d3';
+  ctx.beginPath();
+  ctx.ellipse(x, y + s * 0.08, s * 0.28, s * 0.38, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawUmbrella(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.012) * s * 0.03;
+  y += bob;
+  ctx.fillStyle = '#7a6a9f';
+  ctx.beginPath();
+  ctx.arc(x, y - s * 0.3, s * 0.7, Math.PI, 0);
+  ctx.fill();
+  ctx.fillStyle = '#4d3f6b';
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.7, y - s * 0.3);
+  ctx.lineTo(x + s * 0.7, y - s * 0.3);
+  ctx.lineTo(x, y - s * 0.1);
+  ctx.closePath();
+  ctx.fill();
+  ctx.strokeStyle = '#8a7c9e';
+  ctx.lineWidth = Math.max(1, s * 0.08);
+  ctx.beginPath();
+  ctx.moveTo(x, y - s * 0.1);
+  ctx.lineTo(x + s * 0.25, y + s * 0.5);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.arc(x + s * 0.25, y + s * 0.55, s * 0.15, 0, Math.PI * 2);
+  ctx.stroke();
+}
+
+function drawSandwich(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.014) * s * 0.03;
+  y += bob;
+  ctx.fillStyle = '#e8c27a';
+  ctx.beginPath();
+  ctx.moveTo(x, y - s * 0.4);
+  ctx.lineTo(x - s * 0.6, y);
+  ctx.lineTo(x + s * 0.6, y);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#7a9e4f';
+  ctx.fillRect(x - s * 0.55, y, s * 1.1, s * 0.15);
+  ctx.fillStyle = '#c68a4b';
+  ctx.beginPath();
+  ctx.moveTo(x, y + s * 0.15);
+  ctx.lineTo(x - s * 0.6, y + s * 0.35);
+  ctx.lineTo(x + s * 0.6, y + s * 0.35);
+  ctx.closePath();
+  ctx.fill();
+}
+
+function drawSock(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.011) * s * 0.03;
+  y += bob;
+  ctx.fillStyle = '#b04a5a';
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.3, y - s * 0.7);
+  ctx.lineTo(x + s * 0.3, y - s * 0.7);
+  ctx.lineTo(x + s * 0.45, y + s * 0.2);
+  ctx.ellipse(x, y + s * 0.3, s * 0.45, s * 0.3, 0, 0, Math.PI * 2);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f7e3d3';
+  ctx.beginPath();
+  ctx.ellipse(x, y + s * 0.3, s * 0.25, s * 0.15, 0, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawLamp(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.013) * s * 0.03;
+  y += bob;
+  ctx.fillStyle = '#6b513a';
+  ctx.fillRect(x - s * 0.4, y + s * 0.35, s * 0.8, s * 0.12);
+  ctx.fillStyle = '#8a6a4b';
+  ctx.fillRect(x - s * 0.08, y - s * 0.15, s * 0.16, s * 0.5);
+  ctx.fillStyle = '#e8c27a';
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.5, y - s * 0.15);
+  ctx.lineTo(x + s * 0.5, y - s * 0.15);
+  ctx.lineTo(x + s * 0.3, y - s * 0.55);
+  ctx.lineTo(x - s * 0.3, y - s * 0.55);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#f7e3d3';
+  ctx.beginPath();
+  ctx.arc(x, y - s * 0.55, s * 0.12, 0, Math.PI * 2);
+  ctx.fill();
+}
+
+function drawItem(ctx, item, s, t, isSelected) {
+  if (isSelected) {
+    ctx.strokeStyle = '#f7e3d3';
+    ctx.lineWidth = Math.max(1, s * 0.08);
+    ctx.strokeRect(item.x - item.w / 2, item.y - item.h / 2, item.w, item.h);
+  }
+  switch (item.id) {
+    case 'mitten': drawMitten(ctx, item.x, item.y, s, t); break;
+    case 'umbrella': drawUmbrella(ctx, item.x, item.y, s, t); break;
+    case 'sandwich': drawSandwich(ctx, item.x, item.y, s, t); break;
+    case 'sock': drawSock(ctx, item.x, item.y, s, t); break;
+    case 'lamp': drawLamp(ctx, item.x, item.y, s, t); break;
+  }
+}
+
+function drawTray(ctx, tray, s, isCorrect, t) {
+  if (isCorrect) {
+    const tip = Math.sin(t * 0.004) * 0.04;
+    ctx.save();
+    ctx.translate(tray.x, tray.y);
+    ctx.rotate(tip);
+    ctx.translate(-tray.x, -tray.y);
+  }
+
+  ctx.fillStyle = '#6b513a';
+  ctx.fillRect(tray.x - tray.w / 2, tray.y - tray.h / 2, tray.w, tray.h);
+  ctx.fillStyle = '#8a6a4b';
+  ctx.fillRect(tray.x - tray.w * 0.45, tray.y - tray.h * 0.4, tray.w * 0.9, tray.h * 0.25);
+  ctx.fillStyle = '#c8b28f';
+  ctx.fillRect(tray.x - tray.w * 0.48, tray.y - tray.h * 0.1, tray.w * 0.96, tray.h * 0.1);
+  ctx.font = (s * 0.28) + 'px sans-serif';
+  ctx.fillStyle = '#f7e3d3';
+  ctx.textAlign = 'center';
+  ctx.fillText(tray.label, tray.x, tray.y - tray.h * 0.55);
+
+  if (isCorrect) {
+    const glowPulse = 0.45 + 0.35 * (0.5 + 0.5 * Math.sin(t * 0.006));
+    ctx.save();
+    ctx.translate(tray.x, tray.y);
+    ctx.strokeStyle = 'rgba(240, 190, 85, ' + glowPulse + ')';
+    ctx.lineWidth = Math.max(1.5, s * 0.08);
+    ctx.setLineDash([s * 0.12, s * 0.1]);
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.15, s * 1.15, s * 0.85, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.setLineDash([]);
+    ctx.strokeStyle = 'rgba(255, 214, 120, ' + Math.min(1, glowPulse + 0.25) + ')';
+    ctx.lineWidth = Math.max(1, s * 0.04);
+    ctx.beginPath();
+    ctx.ellipse(0, -s * 0.15, s * 1.02, s * 0.7, 0, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.restore();
+    ctx.restore(); // for initial save
+  }
+}
+
+function drawGerald(ctx, x, y, s, t) {
+  const bob = Math.sin(t * 0.008) * s * 0.08;
+  y += bob;
+  ctx.fillStyle = '#4a7280';
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.7, y);
+  ctx.lineTo(x - s * 1.25, y - s * 0.4);
+  ctx.lineTo(x - s * 1.15, y + s * 0.4);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#4a7280';
+  ctx.beginPath();
+  ctx.moveTo(x + s * 0.05, y - s * 0.45);
+  ctx.lineTo(x + s * 0.3, y - s * 1.05);
+  ctx.lineTo(x + s * 0.55, y - s * 0.35);
+  ctx.closePath();
+  ctx.fill();
+  ctx.fillStyle = '#5b8c9c';
+  ctx.beginPath();
+  ctx.ellipse(x, y, s * 0.75, s * 0.5, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#a8cfd6';
+  ctx.beginPath();
+  ctx.ellipse(x - s * 0.1, y + s * 0.12, s * 0.45, s * 0.25, 0, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#ffffff';
+  ctx.beginPath();
+  ctx.arc(x + s * 0.32, y - s * 0.12, s * 0.17, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.fillStyle = '#1b2f3a';
+  ctx.beginPath();
+  ctx.arc(x + s * 0.4, y - s * 0.12, s * 0.09, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.strokeStyle = '#1b2f3a';
+  ctx.lineWidth = Math.max(1, s * 0.06);
+  ctx.beginPath();
+  ctx.arc(x + s * 0.24, y + s * 0.06, s * 0.25, 0.2, Math.PI - 0.2);
+  ctx.stroke();
+}
+
+function drawScore(ctx, score) {
+  ctx.font = '20px sans-serif';
+  ctx.fillStyle = '#e8d7c4';
+  ctx.textAlign = 'left';
+  ctx.fillText('Score: ' + score, 12, 30);
+}
+
+function drawNextHint(ctx, x, y, s, t, text) {
+  const pulse = 0.25 + 0.45 * (0.5 + 0.5 * Math.sin(t * 0.006));
+  ctx.save();
+  ctx.globalAlpha = pulse;
+  ctx.fillStyle = '#e8d7c4';
+  ctx.font = Math.max(16, s * 0.4) + 'px sans-serif';
+  ctx.textAlign = 'center';
+  ctx.fillText(text, x, y);
+  ctx.beginPath();
+  ctx.moveTo(x - s * 0.3, y + s * 0.1);
+  ctx.lineTo(x + s * 0.3, y + s * 0.1);
+  ctx.lineTo(x, y + s * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = '#f6d27a';
+  ctx.fill();
+  ctx.restore();
+}
+
+function frame(now) {
+  if (!last) last = now;
+  const dt = Math.min(32, now - last);
+  last = now;
+  t += dt;
+  physics();
+
+  const w = window.innerWidth;
+  const h = window.innerHeight;
+  let s = Math.min(w, h) * 0.11;
+  const size = s < 28 ? 28 : (s > 90 ? 90 : s);
+
+  for (let i = 0; i < trays.length; i++) {
+    trays[i].x = trays[i].baseX * w;
+    trays[i].y = trays[i].baseY * h;
+    trays[i].w = size * 1.6;
+    trays[i].h = size * 1.1;
+  }
+
+  for (let j = 0; j < items.length; j++) {
+    const item = items[j];
+    item.w = size * 1.3;
+    item.h = size * 1.4;
+    if (item.filedTo >= 0) {
+      const filedTray = trays[item.filedTo];
+      item.x = filedTray.x;
+      item.y = filedTray.y;
+      continue;
+    } else if (j === selectedItem && dragCandidate && dragMoved) {
+      continue;
+    } else if (keyboardMoved[j]) {
+      continue;
+    } else {
+      item.x = item.baseX * w;
+      item.y = item.baseY * h;
+    }
+  }
+
+  ctx.clearRect(0, 0, w, h);
+  ctx.fillStyle = '#1d1722';
+  ctx.fillRect(0, 0, w, h);
+
+  ctx.strokeStyle = '#443244';
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(0, h * 0.82);
+  ctx.lineTo(w, h * 0.82);
+  ctx.stroke();
+
+  ctx.font = (Math.min(w * 0.05, 34)) + 'px sans-serif';
+  ctx.fillStyle = '#e8d7c4';
+  ctx.textAlign = 'center';
+  ctx.fillText('LOST & FOUND', w * 0.5, Math.min(h * 0.1, 60));
+
+  const hintText = gameState.roundOver ? 'ROUND COMPLETE' : 'NEXT: ' + gameState.currentItem.toUpperCase();
+  drawNextHint(ctx, w * 0.5, Math.min(h * 0.16, 70), size, t, hintText);
+
+  for (let k = 0; k < trays.length; k++) {
+    const isCorrect = trays[k].id === gameState.currentItem && !gameState.roundOver;
+    drawTray(ctx, trays[k], size, isCorrect, t);
+  }
+
+  for (let m = 0; m < items.length; m++) {
+    const isSel = (m === selectedItem);
+    drawItem(ctx, items[m], size, t, isSel);
+  }
+
+  drawGerald(ctx, w * 0.5 + swayX, h * 0.62 + swayY, size, t);
+
+  ctx.font = (Math.min(w * 0.035, 18)) + 'px sans-serif';
+  ctx.fillStyle = '#9b8190';
+  ctx.textAlign = 'center';
+  ctx.fillText('1-5 SELECT, ARROW KEYS MOVE, ENTER FILE, TAP/DRAG TO FILE', w * 0.5, h * 0.92);
+
+  drawScore(ctx, gameState.score);
+
+  if (gameMessage) {
+    ctx.font = '18px sans-serif';
+    ctx.fillStyle = '#e8d7c4';
+    ctx.textAlign = 'center';
+    ctx.fillText(gameMessage, w * 0.5, h * 0.35);
+  }
+
+  if (gameState.roundOver) {
+    ctx.font = 'bold 28px sans-serif';
+    ctx.fillStyle = '#e8d7c4';
+    ctx.textAlign = 'center';
+    ctx.fillText('Tap or press R to restart', w * 0.5, h * 0.55);
+  }
+
+  requestAnimationFrame(frame);
+}
+
+requestAnimationFrame(frame);
+mountReport();
+setupJarIntegration();
+mountJarDisplay();
+</script>
+</body>
+</html>
