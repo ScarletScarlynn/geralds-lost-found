@@ -84,6 +84,10 @@ export function matchToTray(state, trayType) {
   };
 }
 
+export function fileItemToTray(state, item, trayType) {
+  return matchToTray(state, trayType);
+}
+
 export function getSummary(state) {
   return {
     totalMatched: state.matched.length,
