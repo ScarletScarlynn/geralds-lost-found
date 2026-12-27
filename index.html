@@ -59,20 +59,101 @@ import { mountJarDisplay } from './src/jarDisplay.js';
     if (swayY < -maxY) swayY = -maxY;
   }
 
+  var items = [
+    { id: 'mitten', label: 'MITTEN', baseX: 0.18, baseY: 0.24, x: 0, y: 0, w: 0, h: 0, filedTo: -1 },
+    { id: 'umbrella', label: 'UMBRELLA', baseX: 0.18, baseY: 0.40, x: 0, y: 0, w: 0, h: 0, filedTo: -1 },
+    { id: 'sandwich', label: 'SANDWICH', baseX: 0.18, baseY: 0.56, x: 0, y: 0, w: 0, h: 0, filedTo: -1 },
+    { id: 'sock', label: 'SOCK', baseX: 0.18, baseY: 0.72, x: 0, y: 0, w: 0, h: 0, filedTo: -1 },
+    { id: 'lamp', label: 'LAMP', baseX: 0.18, baseY: 0.88, x: 0, y: 0, w: 0, h: 0, filedTo: -1 }
+  ];
+
+  var trays = [
+    { id: 'mitten', label: 'MITTEN', baseX: 0.78, baseY: 0.24, x: 0, y: 0, w: 0, h: 0 },
+    { id: 'umbrella', label: 'UMBRELLA', baseX: 0.78, baseY: 0.40, x: 0, y: 0, w: 0, h: 0 },
+    { id: 'sandwich', label: 'SANDWICH', baseX: 0.78, baseY: 0.56, x: 0, y: 0, w: 0, h: 0 },
+    { id: 'sock', label: 'SOCK', baseX: 0.78, baseY: 0.72, x: 0, y: 0, w: 0, h: 0 },
+    { id: 'lamp', label: 'LAMP', baseX: 0.78, baseY: 0.88, x: 0, y: 0, w: 0, h: 0 }
+  ];
+
+  var selectedItem = -1;
+  var dragCandidate = false;
+  var dragMoved = false;
+  var startPX = 0;
+  var startPY = 0;
+  var grabOffsetX = 0;
+  var grabOffsetY = 0;
+  var keyboardMoved = [false, false, false, false, false];
+
+  function hitItem(px, py, item) {
+    return Math.abs(px - item.x) <= item.w / 2 && Math.abs(py - item.y) <= item.h / 2;
+  }
+
+  function hitTray(px, py, tray) {
+    return Math.abs(px - tray.x) <= tray.w / 2 && Math.abs(py - tray.y) <= tray.h / 2;
+  }
+
+  function fileItem(itemIndex, trayIndex) {
+    var item = items[itemIndex];
+    var tray = trays[trayIndex];
+    item.filedTo = trayIndex;
+    item.x = tray.x;
+    item.y = tray.y;
+    selectedItem = -1;
+    dragCandidate = false;
+    dragMoved = false;
+    keyboardMoved[itemIndex] = false;
+  }
+
   window.addEventListener('keydown', function(e) {
-    var impulse = 26;
-    if (e.key === 'ArrowLeft') {
-      vx -= impulse;
+    if (e.key >= '1' && e.key <= '5') {
+      var idx = Number(e.key) - 1;
+      if (items[idx] && items[idx].filedTo < 0) {
+        selectedItem = idx;
+        dragCandidate = false;
+        dragMoved = false;
+      }
       e.preventDefault();
-    } else if (e.key === 'ArrowRight') {
-      vx += impulse;
+    } else if (selectedItem >= 0 && e.key === 'Enter') {
+      var item = items[selectedItem];
+      for (var i = 0; i < trays.length; i++) {
+        var tray = trays[i];
+        if (hitTray(item.x, item.y, tray) || hitTray(item.x + item.w / 2, item.y + item.h / 2, tray) || hitTray(item.x - item.w / 2, item.y - item.h / 2, tray)) {
+          fileItem(selectedItem, i);
+          break;
+        }
+      }
       e.preventDefault();
-    } else if (e.key === 'ArrowUp') {
-      vy -= impulse;
+    } else if (selectedItem >= 0 && e.key === 'Escape') {
+      selectedItem = -1;
+      dragCandidate = false;
+      dragMoved = false;
       e.preventDefault();
-    } else if (e.key === 'ArrowDown') {
-      vy += impulse;
+    } else if (selectedItem >= 0 && (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+      var step = 20;
+      var item2 = items[selectedItem];
+      if (e.key === 'ArrowLeft') item2.x -= step;
+      if (e.key === 'ArrowRight') item2.x += step;
+      if (e.key === 'ArrowUp') item2.y -= step;
+      if (e.key === 'ArrowDown') item2.y += step;
+      item2.x = Math.max(item2.w / 2, Math.min(window.innerWidth - item2.w / 2, item2.x));
+      item2.y = Math.max(item2.h / 2, Math.min(window.innerHeight - item2.h / 2, item2.y));
+      keyboardMoved[selectedItem] = true;
       e.preventDefault();
+    } else {
+      var impulse = 26;
+      if (e.key === 'ArrowLeft') {
+        vx -= impulse;
+        e.preventDefault();
+      } else if (e.key === 'ArrowRight') {
+        vx += impulse;
+        e.preventDefault();
+      } else if (e.key === 'ArrowUp') {
+        vy -= impulse;
+        e.preventDefault();
+      } else if (e.key === 'ArrowDown') {
+        vy += impulse;
+        e.preventDefault();
+      }
     }
   });
 
@@ -80,15 +161,87 @@ import { mountJarDisplay } from './src/jarDisplay.js';
     var rect = canvas.getBoundingClientRect();
     var x = e.clientX - rect.left;
     var y = e.clientY - rect.top;
+
+    if (selectedItem >= 0) {
+      for (var i = 0; i < trays.length; i++) {
+        if (hitTray(x, y, trays[i])) {
+          fileItem(selectedItem, i);
+          return;
+        }
+      }
+    }
+
+    for (var j = 0; j < items.length; j++) {
+      var item = items[j];
+      if (item.filedTo < 0 && hitItem(x, y, item)) {
+        selectedItem = j;
+        dragCandidate = true;
+        dragMoved = false;
+        startPX = x;
+        startPY = y;
+        grabOffsetX = x - item.x;
+        grabOffsetY = y - item.y;
+        return;
+      }
+    }
+
     var w = window.innerWidth;
     var h = window.innerHeight;
     var centerX = w * 0.5 + swayX;
-    var centerY = h * 0.6 + swayY;
+    var centerY = h * 0.62 + swayY;
     var dx = x - centerX;
     var dy = y - centerY;
     var len = Math.sqrt(dx * dx + dy * dy) || 1;
     vx += (dx / len) * -22;
     vy += (dy / len) * -14;
+  });
+
+  canvas.addEventListener('pointermove', function(e) {
+    if (dragCandidate && selectedItem >= 0) {
+      var rect = canvas.getBoundingClientRect();
+      var x = e.clientX - rect.left;
+      var y = e.clientY - rect.top;
+      var dx = x - startPX;
+      var dy = y - startPY;
+      if (!dragMoved && Math.sqrt(dx * dx + dy * dy) > 4) {
+        dragMoved = true;
+      }
+      if (dragMoved) {
+        var item = items[selectedItem];
+        item.x = x - grabOffsetX;
+        item.y = y - grabOffsetY;
+        item.x = Math.max(item.w / 2, Math.min(window.innerWidth - item.w / 2, item.x));
+        item.y = Math.max(item.h / 2, Math.min(window.innerHeight - item.h / 2, item.y));
+      }
+    }
+  });
+
+  canvas.addEventListener('pointerup', function(e) {
+    if (dragCandidate && selectedItem >= 0) {
+      var item = items[selectedItem];
+      var itemIndex = selectedItem;
+      if (dragMoved) {
+        var rect = canvas.getBoundingClientRect();
+        var x = e.clientX - rect.left;
+        var y = e.clientY - rect.top;
+        var filed = false;
+        for (var i = 0; i < trays.length; i++) {
+          if (hitTray(x, y, trays[i])) {
+            fileItem(selectedItem, i);
+            filed = true;
+            break;
+          }
+        }
+        if (!filed) {
+          item.x = item.baseX * window.innerWidth;
+          item.y = item.baseY * window.innerHeight;
+          selectedItem = -1;
+          keyboardMoved[itemIndex] = false;
+        }
+      }
+      dragCandidate = false;
+      dragMoved = false;
+    }
   });
 
   function drawMitten(ctx, x, y, s, t) {
@@ -108,17 +261,116 @@ import { mountJarDisplay } from './src/jarDisplay.js';
     ctx.fill();
   }
 
-  function drawTray(ctx, x, y, s) {
+  function drawUmbrella(ctx, x, y, s, t) {
+    var bob = Math.sin(t * 0.012) * s * 0.03;
+    y += bob;
+    ctx.fillStyle = '#7a6a9f';
+    ctx.beginPath();
+    ctx.arc(x, y - s * 0.3, s * 0.7, Math.PI, 0);
+    ctx.fill();
+    ctx.fillStyle = '#4d3f6b';
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.7, y - s * 0.3);
+    ctx.lineTo(x + s * 0.7, y - s * 0.3);
+    ctx.lineTo(x, y - s * 0.1);
+    ctx.closePath();
+    ctx.fill();
+    ctx.strokeStyle = '#8a7c9e';
+    ctx.lineWidth = Math.max(1, s * 0.08);
+    ctx.beginPath();
+    ctx.moveTo(x, y - s * 0.1);
+    ctx.lineTo(x + s * 0.25, y + s * 0.5);
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.arc(x + s * 0.25, y + s * 0.55, s * 0.15, 0, Math.PI * 2);
+    ctx.stroke();
+  }
+
+  function drawSandwich(ctx, x, y, s, t) {
+    var bob = Math.sin(t * 0.014) * s * 0.03;
+    y += bob;
+    ctx.fillStyle = '#e8c27a';
+    ctx.beginPath();
+    ctx.moveTo(x, y - s * 0.4);
+    ctx.lineTo(x - s * 0.6, y);
+    ctx.lineTo(x + s * 0.6, y);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#7a9e4f';
+    ctx.fillRect(x - s * 0.55, y, s * 1.1, s * 0.15);
+    ctx.fillStyle = '#c68a4b';
+    ctx.beginPath();
+    ctx.moveTo(x, y + s * 0.15);
+    ctx.lineTo(x - s * 0.6, y + s * 0.35);
+    ctx.lineTo(x + s * 0.6, y + s * 0.35);
+    ctx.closePath();
+    ctx.fill();
+  }
+
+  function drawSock(ctx, x, y, s, t) {
+    var bob = Math.sin(t * 0.011) * s * 0.03;
+    y += bob;
+    ctx.fillStyle = '#b04a5a';
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.3, y - s * 0.7);
+    ctx.lineTo(x + s * 0.3, y - s * 0.7);
+    ctx.lineTo(x + s * 0.45, y + s * 0.2);
+    ctx.ellipse(x, y + s * 0.3, s * 0.45, s * 0.3, 0, 0, Math.PI * 2);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f7e3d3';
+    ctx.beginPath();
+    ctx.ellipse(x, y + s * 0.3, s * 0.25, s * 0.15, 0, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawLamp(ctx, x, y, s, t) {
+    var bob = Math.sin(t * 0.013) * s * 0.03;
+    y += bob;
     ctx.fillStyle = '#6b513a';
-    ctx.fillRect(x - s, y - s * 0.4, s * 2.2, s * 0.7);
+    ctx.fillRect(x - s * 0.4, y + s * 0.35, s * 0.8, s * 0.12);
     ctx.fillStyle = '#8a6a4b';
-    ctx.fillRect(x - s * 0.9, y - s * 0.55, s * 2.0, s * 0.28);
+    ctx.fillRect(x - s * 0.08, y - s * 0.15, s * 0.16, s * 0.5);
+    ctx.fillStyle = '#e8c27a';
+    ctx.beginPath();
+    ctx.moveTo(x - s * 0.5, y - s * 0.15);
+    ctx.lineTo(x + s * 0.5, y - s * 0.15);
+    ctx.lineTo(x + s * 0.3, y - s * 0.55);
+    ctx.lineTo(x - s * 0.3, y - s * 0.55);
+    ctx.closePath();
+    ctx.fill();
+    ctx.fillStyle = '#f7e3d3';
+    ctx.beginPath();
+    ctx.arc(x, y - s * 0.55, s * 0.12, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  function drawItem(ctx, item, s, t, isSelected) {
+    if (isSelected) {
+      ctx.strokeStyle = '#f7e3d3';
+      ctx.lineWidth = Math.max(1, s * 0.08);
+      ctx.strokeRect(item.x - item.w / 2, item.y - item.h / 2, item.w, item.h);
+    }
+    switch (item.id) {
+      case 'mitten': drawMitten(ctx, item.x, item.y, s, t); break;
+      case 'umbrella': drawUmbrella(ctx, item.x, item.y, s, t); break;
+      case 'sandwich': drawSandwich(ctx, item.x, item.y, s, t); break;
+      case 'sock': drawSock(ctx, item.x, item.y, s, t); break;
+      case 'lamp': drawLamp(ctx, item.x, item.y, s, t); break;
+    }
+  }
+
+  function drawTray(ctx, tray, s) {
+    ctx.fillStyle = '#6b513a';
+    ctx.fillRect(tray.x - tray.w / 2, tray.y - tray.h / 2, tray.w, tray.h);
+    ctx.fillStyle = '#8a6a4b';
+    ctx.fillRect(tray.x - tray.w * 0.45, tray.y - tray.h * 0.4, tray.w * 0.9, tray.h * 0.25);
     ctx.fillStyle = '#c8b28f';
-    ctx.fillRect(x - s * 0.95, y - s * 0.12, s * 2.1, s * 0.1);
-    ctx.font = (s * 0.35) + 'px sans-serif';
+    ctx.fillRect(tray.x - tray.w * 0.48, tray.y - tray.h * 0.1, tray.w * 0.96, tray.h * 0.1);
+    ctx.font = (s * 0.28) + 'px sans-serif';
     ctx.fillStyle = '#f7e3d3';
     ctx.textAlign = 'center';
-    ctx.fillText('TRAY', x, y - s * 0.75);
+    ctx.fillText(tray.label, tray.x, tray.y - tray.h * 0.55);
   }
 
   function drawGerald(ctx, x, y, s, t) {
@@ -170,8 +422,34 @@ import { mountJarDisplay } from './src/jarDisplay.js';
 
     var w = window.innerWidth;
     var h = window.innerHeight;
-    var s = Math.min(w, h) * 0.12;
-    if (s < 30) s = 30;
+    var s = Math.min(w, h) * 0.11;
+    if (s < 28) s = 28;
+
+    for (var i = 0; i < trays.length; i++) {
+      trays[i].x = trays[i].baseX * w;
+      trays[i].y = trays[i].baseY * h;
+      trays[i].w = s * 1.6;
+      trays[i].h = s * 1.1;
+    }
+
+    for (var j = 0; j < items.length; j++) {
+      var item = items[j];
+      item.w = s * 1.3;
+      item.h = s * 1.4;
+      if (item.filedTo >= 0) {
+        var filedTray = trays[item.filedTo];
+        item.x = filedTray.x;
+        item.y = filedTray.y;
+        continue;
+      } else if (j === selectedItem && dragCandidate && dragMoved) {
+        continue;
+      } else if (keyboardMoved[j]) {
+        continue;
+      } else {
+        item.x = item.baseX * w;
+        item.y = item.baseY * h;
+      }
+    }
 
     ctx.clearRect(0, 0, w, h);
     ctx.fillStyle = '#1d1722';
@@ -189,14 +467,21 @@ import { mountJarDisplay } from './src/jarDisplay.js';
     ctx.textAlign = 'center';
     ctx.fillText('LOST & FOUND', w * 0.5, Math.min(h * 0.1, 60));
 
-    drawMitten(ctx, w * 0.27, h * 0.48, s * 1.1, t);
-    drawTray(ctx, w * 0.73, h * 0.58, s * 1.3);
+    for (var k = 0; k < trays.length; k++) {
+      drawTray(ctx, trays[k], s);
+    }
+
+    for (var m = 0; m < items.length; m++) {
+      var isSel = (m === selectedItem);
+      drawItem(ctx, items[m], s, t, isSel);
+    }
+
     drawGerald(ctx, w * 0.5 + swayX, h * 0.62 + swayY, s, t);
 
     ctx.font = (Math.min(w * 0.035, 18)) + 'px sans-serif';
     ctx.fillStyle = '#9b8190';
     ctx.textAlign = 'center';
-    ctx.fillText('ARROW KEYS / TAP TO NUDGE', w * 0.5, h * 0.9);
+    ctx.fillText('1-5 SELECT, ARROW KEYS MOVE, ENTER FILE, TAP/DRAG TO FILE', w * 0.5, h * 0.92);
 
     requestAnimationFrame(frame);
   }
